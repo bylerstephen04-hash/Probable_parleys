@@ -1,0 +1,548 @@
+{
+ "season": 2026,
+ "week": 16,
+ "updated": "2026-12-22T18:49:00-05:00",
+ "oddsAsOf": "Dec 21, 11:32 pm ET",
+ "oddsSource": "VegasInsider",
+ "oddsUrl": "https://www.vegasinsider.com/nfl/nfl-week-16-odds-2026/",
+ "injurySource": "DraftKings Network",
+ "injuryUrl": "https://dknetwork.draftkings.com/2026/12/22/nfl-injury-report-week-16/",
+ "statsSource": "nfl-records.com",
+ "statsUrl": "https://nfl-records.com/standings/",
+ "changes": [],
+ "teams": {
+  "BUF": {
+   "name": "Bills",
+   "w": 12,
+   "l": 2,
+   "t": 0,
+   "pf": 424,
+   "pa": 309
+  },
+  "NE": {
+   "name": "Patriots",
+   "w": 8,
+   "l": 6,
+   "t": 0,
+   "pf": 314,
+   "pa": 306
+  },
+  "NYJ": {
+   "name": "Jets",
+   "w": 5,
+   "l": 9,
+   "t": 0,
+   "pf": 301,
+   "pa": 328
+  },
+  "MIA": {
+   "name": "Dolphins",
+   "w": 1,
+   "l": 13,
+   "t": 0,
+   "pf": 209,
+   "pa": 371
+  },
+  "CIN": {
+   "name": "Bengals",
+   "w": 9,
+   "l": 5,
+   "t": 0,
+   "pf": 377,
+   "pa": 316
+  },
+  "PIT": {
+   "name": "Steelers",
+   "w": 8,
+   "l": 5,
+   "t": 1,
+   "pf": 276,
+   "pa": 256
+  },
+  "CLE": {
+   "name": "Browns",
+   "w": 8,
+   "l": 6,
+   "t": 0,
+   "pf": 268,
+   "pa": 280
+  },
+  "BAL": {
+   "name": "Ravens",
+   "w": 4,
+   "l": 9,
+   "t": 1,
+   "pf": 310,
+   "pa": 366
+  },
+  "JAX": {
+   "name": "Jaguars",
+   "w": 10,
+   "l": 4,
+   "t": 0,
+   "pf": 376,
+   "pa": 233
+  },
+  "HOU": {
+   "name": "Texans",
+   "w": 5,
+   "l": 9,
+   "t": 0,
+   "pf": 324,
+   "pa": 296
+  },
+  "IND": {
+   "name": "Colts",
+   "w": 4,
+   "l": 10,
+   "t": 0,
+   "pf": 282,
+   "pa": 351
+  },
+  "TEN": {
+   "name": "Titans",
+   "w": 3,
+   "l": 11,
+   "t": 0,
+   "pf": 288,
+   "pa": 392
+  },
+  "DEN": {
+   "name": "Broncos",
+   "w": 11,
+   "l": 3,
+   "t": 0,
+   "pf": 337,
+   "pa": 299
+  },
+  "KC": {
+   "name": "Chiefs",
+   "w": 9,
+   "l": 5,
+   "t": 0,
+   "pf": 338,
+   "pa": 239
+  },
+  "LV": {
+   "name": "Raiders",
+   "w": 5,
+   "l": 9,
+   "t": 0,
+   "pf": 339,
+   "pa": 412
+  },
+  "LAC": {
+   "name": "Chargers",
+   "w": 2,
+   "l": 12,
+   "t": 0,
+   "pf": 252,
+   "pa": 370
+  },
+  "NYG": {
+   "name": "Giants",
+   "w": 8,
+   "l": 5,
+   "t": 1,
+   "pf": 314,
+   "pa": 328
+  },
+  "WAS": {
+   "name": "Commanders",
+   "w": 6,
+   "l": 7,
+   "t": 1,
+   "pf": 308,
+   "pa": 328
+  },
+  "DAL": {
+   "name": "Cowboys",
+   "w": 5,
+   "l": 9,
+   "t": 0,
+   "pf": 408,
+   "pa": 417
+  },
+  "PHI": {
+   "name": "Eagles",
+   "w": 4,
+   "l": 10,
+   "t": 0,
+   "pf": 261,
+   "pa": 366
+  },
+  "CHI": {
+   "name": "Bears",
+   "w": 11,
+   "l": 3,
+   "t": 0,
+   "pf": 385,
+   "pa": 298
+  },
+  "DET": {
+   "name": "Lions",
+   "w": 11,
+   "l": 3,
+   "t": 0,
+   "pf": 401,
+   "pa": 319
+  },
+  "MIN": {
+   "name": "Vikings",
+   "w": 10,
+   "l": 4,
+   "t": 0,
+   "pf": 278,
+   "pa": 228
+  },
+  "GB": {
+   "name": "Packers",
+   "w": 8,
+   "l": 6,
+   "t": 0,
+   "pf": 337,
+   "pa": 314
+  },
+  "CAR": {
+   "name": "Panthers",
+   "w": 8,
+   "l": 6,
+   "t": 0,
+   "pf": 406,
+   "pa": 374
+  },
+  "TB": {
+   "name": "Buccaneers",
+   "w": 5,
+   "l": 9,
+   "t": 0,
+   "pf": 316,
+   "pa": 323
+  },
+  "NO": {
+   "name": "Saints",
+   "w": 4,
+   "l": 10,
+   "t": 0,
+   "pf": 311,
+   "pa": 381
+  },
+  "ATL": {
+   "name": "Falcons",
+   "w": 4,
+   "l": 10,
+   "t": 0,
+   "pf": 262,
+   "pa": 354
+  },
+  "SF": {
+   "name": "49ers",
+   "w": 13,
+   "l": 1,
+   "t": 0,
+   "pf": 427,
+   "pa": 279
+  },
+  "SEA": {
+   "name": "Seahawks",
+   "w": 9,
+   "l": 5,
+   "t": 0,
+   "pf": 339,
+   "pa": 232
+  },
+  "LAR": {
+   "name": "Rams",
+   "w": 8,
+   "l": 6,
+   "t": 0,
+   "pf": 326,
+   "pa": 267
+  },
+  "ARI": {
+   "name": "Cardinals",
+   "w": 4,
+   "l": 10,
+   "t": 0,
+   "pf": 261,
+   "pa": 423
+  }
+ },
+ "games": [
+  {
+   "id": "HOU@PHI",
+   "away": "HOU",
+   "home": "PHI",
+   "kickoff": "2026-12-25T01:15Z",
+   "spread": 7,
+   "spreadPx": [-111, -108],
+   "total": 36.5,
+   "totalPx": [-116, -103],
+   "ml": [-360, 288],
+   "openSpread": 6.5,
+   "openTotal": 42.5,
+   "adj": {
+    "home": -2
+   },
+   "note": "Tanner McKee starts for the Eagles with Joe Milton hurt (high ankle sprain). Barkley, DeVonta Smith and Goedert are also on the injury list.",
+   "unsettled": false
+  },
+  {
+   "id": "GB@CHI",
+   "away": "GB",
+   "home": "CHI",
+   "kickoff": "2026-12-25T18:00Z",
+   "spread": -3.5,
+   "spreadPx": [-112, -107],
+   "total": 49.5,
+   "totalPx": [-118, -101],
+   "ml": [161, -193],
+   "openSpread": -4.5,
+   "openTotal": 49,
+   "adj": {},
+   "note": "Bears tight end Colston Loveland is back at limited practice. Several Bears defensive backs are hurt.",
+   "unsettled": false
+  },
+  {
+   "id": "BUF@DEN",
+   "away": "BUF",
+   "home": "DEN",
+   "kickoff": "2026-12-25T21:30Z",
+   "spread": 3,
+   "spreadPx": [-112, -107],
+   "total": 52.5,
+   "totalPx": [-106, -113],
+   "ml": [-174, 146],
+   "openSpread": 2.5,
+   "openTotal": 47.5,
+   "adj": {},
+   "note": "No quarterback news. Broncos tackle Mike McGlinchey has an ankle injury.",
+   "unsettled": false
+  },
+  {
+   "id": "LAR@SEA",
+   "away": "LAR",
+   "home": "SEA",
+   "kickoff": "2026-12-26T01:15Z",
+   "spread": -3.5,
+   "spreadPx": [-109, -110],
+   "total": 40.5,
+   "totalPx": [-108, -111],
+   "ml": [171, -205],
+   "openSpread": -5.5,
+   "openTotal": 40.5,
+   "adj": {
+    "away": -0.5
+   },
+   "note": "Rams receiver Davante Adams is dealing with a hamstring injury.",
+   "unsettled": false
+  },
+  {
+   "id": "CIN@IND",
+   "away": "CIN",
+   "home": "IND",
+   "kickoff": "2026-12-26T21:30Z",
+   "spread": 7,
+   "spreadPx": [-112, -107],
+   "total": 53.5,
+   "totalPx": [-114, -105],
+   "ml": [-322, 261],
+   "openSpread": 7.5,
+   "openTotal": 51,
+   "adj": {
+    "away": -0.5
+   },
+   "note": "Bengals back Chase Brown is in doubt (ankle). Joe Burrow is limited with soreness.",
+   "unsettled": false
+  },
+  {
+   "id": "WAS@MIN",
+   "away": "WAS",
+   "home": "MIN",
+   "kickoff": "2026-12-27T01:00Z",
+   "spread": -7,
+   "spreadPx": [-112, -107],
+   "total": 41.5,
+   "totalPx": [-112, -107],
+   "ml": [249, -306],
+   "openSpread": -6.5,
+   "openTotal": 42.5,
+   "adj": {},
+   "note": "Vikings linebacker Kyle Van Noy (hamstring) and corner James Pierre (concussion) missed practice.",
+   "unsettled": false
+  },
+  {
+   "id": "TB@ATL",
+   "away": "TB",
+   "home": "ATL",
+   "kickoff": "2026-12-27T18:00Z",
+   "spread": 3,
+   "spreadPx": [-105, -114],
+   "total": 42.5,
+   "totalPx": [-112, -107],
+   "ml": [-156, 131],
+   "openSpread": 3.5,
+   "openTotal": 42.5,
+   "adj": {
+    "home": -1.5
+   },
+   "note": "Daniel Jones makes his first Falcons start in place of Andy Dalton. Bijan Robinson (knee) and Drake London (concussion) are uncertain.",
+   "unsettled": false
+  },
+  {
+   "id": "CAR@PIT",
+   "away": "CAR",
+   "home": "PIT",
+   "kickoff": "2026-12-27T18:00Z",
+   "spread": 3,
+   "spreadPx": [-108, -111],
+   "total": 42.5,
+   "totalPx": [-115, -104],
+   "ml": [-158, 133],
+   "openSpread": -1.5,
+   "openTotal": 42.5,
+   "adj": {
+    "home": -3.5
+   },
+   "note": "Will Howard is in line to start for the Steelers with Mason Rudolph out (hamstring). The line flipped from Steelers -1.5.",
+   "unsettled": false
+  },
+  {
+   "id": "ARI@NO",
+   "away": "ARI",
+   "home": "NO",
+   "kickoff": "2026-12-27T18:00Z",
+   "spread": -6,
+   "spreadPx": [-107, -112],
+   "total": 44.5,
+   "totalPx": [-110, -110],
+   "ml": [231, -283],
+   "openSpread": -3.5,
+   "openTotal": 44,
+   "adj": {
+    "away": -1,
+    "home": -1.5
+   },
+   "note": "Carson Beck starts for the Cardinals. Spencer Rattler is in line for a fourth straight Saints start with Tyler Shough out.",
+   "unsettled": false
+  },
+  {
+   "id": "CLE@BAL",
+   "away": "CLE",
+   "home": "BAL",
+   "kickoff": "2026-12-27T18:00Z",
+   "spread": -3,
+   "spreadPx": [-117, -102],
+   "total": 40.5,
+   "totalPx": [-114, -105],
+   "ml": [123, -145],
+   "openSpread": -1.5,
+   "openTotal": 42,
+   "adj": {
+    "away": -0.5
+   },
+   "note": "Browns back Quinshon Judkins is in concussion protocol. Jacoby Brissett starts for the Ravens.",
+   "unsettled": false
+  },
+  {
+   "id": "LAC@MIA",
+   "away": "LAC",
+   "home": "MIA",
+   "kickoff": "2026-12-27T18:00Z",
+   "spread": 4.5,
+   "spreadPx": [-105, -114],
+   "total": 41.5,
+   "totalPx": [-105, -114],
+   "ml": [-223, 186],
+   "openSpread": 3.5,
+   "openTotal": 42,
+   "adj": {},
+   "note": "Both backfields are banged up. The Dolphins have lost eight straight.",
+   "unsettled": false
+  },
+  {
+   "id": "NE@NYJ",
+   "away": "NE",
+   "home": "NYJ",
+   "kickoff": "2026-12-27T18:00Z",
+   "spread": -3,
+   "spreadPx": [-110, -109],
+   "total": 40.5,
+   "totalPx": [-110, -110],
+   "ml": [135, -160],
+   "openSpread": -1,
+   "openTotal": 41,
+   "adj": {
+    "away": -3
+   },
+   "note": "Drake Maye is out again (fibula). Tommy DeVito, 3-1 as the starter, plays through a rib injury.",
+   "unsettled": false
+  },
+  {
+   "id": "TEN@LV",
+   "away": "TEN",
+   "home": "LV",
+   "kickoff": "2026-12-27T21:05Z",
+   "spread": -3,
+   "spreadPx": [-119, -101],
+   "total": 51.5,
+   "totalPx": [-117, -103],
+   "ml": [132, -156],
+   "openSpread": -2.5,
+   "openTotal": 49.5,
+   "adj": {
+    "away": -0.5
+   },
+   "note": "Titans receiver Carnell Tate is week to week (ankle). Raiders end Maxx Crosby has a shoulder injury.",
+   "unsettled": false
+  },
+  {
+   "id": "SF@KC",
+   "away": "SF",
+   "home": "KC",
+   "kickoff": "2026-12-27T21:25Z",
+   "spread": 2.5,
+   "spreadPx": [-118, -102],
+   "total": 47.5,
+   "totalPx": [-112, -107],
+   "ml": [-146, 124],
+   "openSpread": 2.5,
+   "openTotal": 48.5,
+   "adj": {},
+   "note": "49ers receivers Mike Evans (Achilles) and Deebo Samuel (shoulder) are on the injury list.",
+   "unsettled": false
+  },
+  {
+   "id": "JAX@DAL",
+   "away": "JAX",
+   "home": "DAL",
+   "kickoff": "2026-12-28T01:20Z",
+   "spread": 3.5,
+   "spreadPx": [-114, -105],
+   "total": 53.5,
+   "totalPx": [-115, -104],
+   "ml": [-203, 169],
+   "openSpread": 4,
+   "openTotal": 55,
+   "adj": {},
+   "note": "Trevor Lawrence is expected back but has not cleared concussion protocol.",
+   "unsettled": true
+  },
+  {
+   "id": "NYG@DET",
+   "away": "NYG",
+   "home": "DET",
+   "kickoff": "2026-12-29T01:15Z",
+   "spread": -6,
+   "spreadPx": [-110, -110],
+   "total": 48.5,
+   "totalPx": [-116, -103],
+   "ml": [227, -276],
+   "openSpread": -6.5,
+   "openTotal": 49.5,
+   "adj": {},
+   "note": "Lions receiver Amon-Ra St. Brown (ribs) got a positive update. J.J. McCarthy starts for the Giants.",
+   "unsettled": false
+  }
+ ]
+}

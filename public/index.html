@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NFL parlay model</title>
+<meta name="claude:search" content="NFL parlay picker that ranks each week's best parlays from sportsbook odds, injuries and team scoring. Has a Teams tab and a Players tab for player props, each with three suggested parlay tickets, a slip to build your own, every game's legs with estimated win chances, and a record of past picks. Green football-field look with white tickets, team-color jerseys and numbered player jerseys. Also known as a betting model or parlay calculator.">
+<meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Parlays"><meta name="theme-color" content="#14603a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Saira:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--turf:light-dark(#14603a,#0d3f27);--turf2:light-dark(#176a41,#0f472c);--yard:light-dark(#237a4e,#1a5636);--bg:light-dark(#fff,#0c120f);--ink:light-dark(#10201a,#eaf2ed);--mute:light-dark(#51635a,#a3b5ab);--line:light-dark(#d3ddd7,#2b3a32);--flag:#ffd21f;--card:light-dark(#fff,#16201b);--good:light-dark(#0c6b3a,#6fdc9f);--bad:light-dark(#b3261e,#ff9a8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,6vw,52px)}h2{font-size:32px}h3{font-size:24px}p{margin:0;max-width:68ch}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+.mute{color:var(--mute)}.good{color:var(--good)}.bad{color:var(--bad)}b{font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#field{color:#fff;background:repeating-linear-gradient(90deg,var(--turf) 0 118px,var(--yard) 118px 120px,var(--turf2) 120px 238px,var(--yard) 238px 240px)}
+#field a{color:#fff}.tabs{display:flex;gap:28px;margin-top:22px;border-bottom:2px solid #fff6}.tabs button{background:none;border:0;border-bottom:5px solid transparent;margin-bottom:-2px;padding:4px 2px 8px;color:#fff;font:800 28px/1 "Saira Condensed","Arial Narrow",sans-serif}.tabs button[aria-selected=true]{border-color:var(--flag)}
+#pbook{display:block;height:44px;background:#0d3f27;color:#fff;border:1px solid #fff8;padding:0 10px;font-size:16px;margin-top:4px}
+.sub{margin-top:8px;font-size:17px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 24px;margin:22px 0;align-items:end}
+.ctl fieldset{border:0;padding:0;margin:0}.ctl legend,.ctl label.t{padding:0;font-size:14px;margin-bottom:4px;display:block}.ctl label.t{margin:0}.ctl label.t[hidden]{display:none}
+.seg{display:flex}.seg button{background:#0003;border:1px solid #fff8;color:#fff;padding:0 14px;margin-left:-1px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--flag);color:#10201a;border-color:#10201a}
+.tix{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px}
+.tk{background:var(--card);color:var(--ink);padding:18px;display:flex;flex-direction:column;box-shadow:0 6px 0 #0004}
+.tk .pay{font:800 46px/1 "Saira Condensed","Arial Narrow",sans-serif;margin:10px 0 2px}
+.tk ol{list-style:none;padding:0;margin:12px 0;border-top:2px dashed var(--line);flex:1}
+.tk li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.bdg,.jsy{display:block;flex:none}.pic{flex:none;display:flex;gap:2px;min-width:60px;justify-content:center}.nm{flex:1}.tk li{align-items:center}.hd2{display:flex;align-items:center;gap:10px;margin-bottom:6px}.who{display:flex;align-items:center;gap:8px}
+#slip .pic{min-width:58px}
+.tk li small{display:block;color:var(--mute);font-size:14px}.tk li>span:last-child{flex:none;text-align:right;white-space:nowrap}
+.meter{height:10px;background:var(--line);margin:4px 0 8px}.meter i{display:block;height:100%;background:var(--good)}
+.act{border:0;background:var(--turf);color:#fff;font-weight:600;padding:0 16px;margin-top:14px}
+</style>
+<section class="band" id="field"><div class="in">
+<h1 id="head">NFL parlay model</h1><p class="sub" id="sub">Loading this week's odds…</p>
+<div class="tabs" role="tablist" aria-label="Parlay type"><button role="tab" id="tab-teams" data-tab="teams" aria-controls="board">Teams</button><button role="tab" id="tab-players" data-tab="players" aria-controls="board">Players</button></div>
+<div class="ctl">
+<fieldset><legend>Legs</legend><div class="seg" id="nseg"></div></fieldset>
+<fieldset><legend>Bet types</legend><div class="seg" id="tseg"></div></fieldset>
+<label class="t" id="bookbox" hidden>Sportsbook<select id="pbook"><option value="">Best single book</option></select></label>
+</div>
+<div class="tix" id="tix"></div>
+<p class="sub" id="verdict" style="margin-top:24px"></p>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:28px 48px}
+#slip li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:4px 0}#slip ul{list-style:none;padding:0;margin:12px 0}
+.x{flex:none;background:none;border:1px solid var(--line);padding:0 12px}
+.big{font:800 40px/1 "Saira Condensed","Arial Narrow",sans-serif}
+.nums{display:flex;flex-wrap:wrap;gap:14px 32px;margin:14px 0}.nums small{display:block;color:var(--mute);font-size:14px}
+input.f{height:44px;border:1px solid var(--mute);background:var(--card);padding:0 10px;font-size:16px;width:150px;display:block;margin-top:4px}
+</style>
+<section class="band" id="slip"><div class="in two">
+<div><h2>Your slip</h2><p class="mute" id="slipmsg"></p><ul id="sliplist"></ul><button class="x" id="clear">Clear slip</button></div>
+<div id="slipout"><div class="nums" id="slipnums"></div>
+<div class="nums"><label>Your book's payout<input class="f" id="book" inputmode="text" placeholder="+600" autocomplete="off"></label><label>Your bet, in dollars<input class="f" id="stake" inputmode="decimal" value="10" autocomplete="off"></label></div>
+<p id="slipv" aria-live="polite"></p></div>
+</div></section>
+
+<style>
+#board{border-top:1px solid var(--line)}
+.g{border-top:2px solid var(--ink);padding:16px 0 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:900px){.g{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:32px}}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-content:start}
+.opts button{border:1px solid var(--line);background:var(--card);padding:6px 4px;text-align:center;line-height:1.25;font-size:15px}
+.opts button b{display:block}.opts button small{font-size:13px}
+.opts button[aria-pressed=true]{background:var(--flag);border-color:var(--flag);color:#10201a}.opts button[aria-pressed=true] small{color:#10201a}
+.opts .hd{font-size:14px;color:var(--mute);text-align:center}
+.find{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px}.find label{font-size:14px}.find input,.find select{display:block;height:44px;border:1px solid var(--mute);background:var(--card);padding:0 10px;font-size:16px;margin-top:4px;width:220px;max-width:100%}
+.pg{border-top:2px solid var(--ink);padding:16px 0 24px}.pr{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.pr small{display:block;font-size:14px}
+.pr button{border:1px solid var(--line);background:var(--card);padding:6px 4px;line-height:1.25;font-size:15px}.pr button b{display:block}.pr button small{font-size:13px}.pr button[aria-pressed=true]{background:var(--flag);border-color:var(--flag);color:#10201a}
+@media(max-width:480px){.pr{grid-template-columns:repeat(2,minmax(0,1fr))}.pr .who{grid-column:1/-1}.pr>span:empty{display:none}}
+@media(min-width:900px){.pls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}}
+.wait{display:inline-block;background:var(--flag);color:#10201a;padding:1px 8px;font-size:14px;font-weight:600}
+</style>
+<section class="band" id="board"><div class="in"><h2 id="bh">Every game</h2>
+<p class="mute" style="margin:6px 0 18px" id="bmsg">Tap a bet to add it to your slip. The percentage is the model's chance of it hitting.</p>
+<div class="find" id="find" hidden><label>Find a player or team<input id="pq" type="search" autocomplete="off"></label><label>Stat<select id="pstat"><option value="recYds">Receiving yards</option><option value="rushYds">Rushing yards</option><option value="passYds">Passing yards</option><option value="rec">Catches</option><option value="passTd">Passing touchdowns</option><option value="td">Score a touchdown</option></select></label></div><div id="games"></div></div></section>
+
+<style>
+#rec{background:var(--turf);color:#fff}#rec .mute{color:#e2efe8}#rec table{width:100%;border-collapse:collapse;margin-top:16px}#rec td,#rec th{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid #fff5;vertical-align:top}
+#how h3{margin-bottom:6px}#how a{color:inherit}#how input[type=range]{width:100%;height:44px;accent-color:var(--turf)}
+@media(max-width:600px){#rec table{font-size:14px}}
+</style>
+<section class="band" id="rec"><div class="in"><h2>Track record</h2><p class="mute" id="recmsg" style="margin-top:6px"></p><div id="rectab"></div></div></section>
+<section class="band" id="how"><div class="in"><h2 style="margin-bottom:20px">How it picks</h2><div class="two">
+<div><h3>Strip out the book's cut</h3><p>Each pair of prices adds up to more than 100%. Removing the extra gives the market's real estimate for each side.</p></div>
+<div><h3>Compare with its own forecast</h3><p>Points scored and allowed, home field and hand-set adjustments for key injuries give a second opinion. When a line has moved a lot, the model trusts the market more, down to ignoring its own view at 5 points.</p></div>
+<div><h3>Combine only separate games</h3><p>Each parlay uses one bet per game, because bets in the same game affect each other and their odds can't simply be multiplied.</p></div>
+<div><h3>Player bets</h3><p>The model finds the middle of the best over and under prices across books, removes the cut and nudges it toward a published projection. Touchdown bets show only one side, so it assumes a bigger cut. Every suggested ticket stays at one sportsbook, because a parlay has to.</p></div>
+<div><h3>How much to trust the forecast</h3><p><label for="trust">Now <b id="tv"></b> forecast, the rest market. Betting markets are hard to beat, so keep this low.</label></p><input type="range" id="trust" min="0" max="40" step="5" value="15">
+<label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="skip" checked style="width:22px;height:22px">Leave out unsettled quarterbacks and doubtful players</label></div>
+</div><p class="mute" id="src" style="margin-top:28px"></p>
+<p class="mute" style="margin-top:10px">These are estimates, not guarantees, and most parlays lose. If betting stops being fun, call or text 1-800-GAMBLER.</p></div></section>
+
+<script>window.LIVE=true;navigator.serviceWorker?.register("sw.js").catch(()=>{})</script>
+<script src="model.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),M=window.Model;
+const od=n=>n>0?'+'+n.toLocaleString('en-US'):'−'+Math.abs(n).toLocaleString('en-US'),pc=p=>p<.1?(p*100).toFixed(1)+'%':Math.round(p*100)+'%';
+const money=x=>(x<0?'−$':'$')+Math.abs(x).toFixed(2);
+const S={tab:'teams',kinds:['yards','catches','tds'],book:'',pbook:'',pstat:'recYds',legs:3,types:['ml','spread','total'],trust:15,skip:true,slip:null,stake:'10',week:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem('parlay')||'{}'))}catch{}
+if(window.claude?.hot?.data)Object.assign(S,window.claude.hot.data);
+window.claude?.hot?.snapshot(()=>S);
+const save=()=>{try{localStorage.setItem('parlay',JSON.stringify(S))}catch{}};
+let D,PR,PL=[],PG=[],H=[],P,byId={};
+/* Plain team and player jerseys in team colors: [main, trim, lettering]. No official logos. */
+const C={ARI:['#97233f','#ffb612','#fff'],ATL:['#a71930','#111','#fff'],BAL:['#241773','#9e7c0c','#fff'],BUF:['#00338d','#c60c30','#fff'],CAR:['#0085ca','#101820','#fff'],CHI:['#0b162a','#c83803','#fff'],CIN:['#fb4f14','#111','#111'],CLE:['#311d00','#ff3c00','#fff'],DAL:['#003594','#869397','#fff'],DEN:['#fb4f14','#002244','#fff'],DET:['#0076b6','#b0b7bc','#fff'],GB:['#203731','#ffb612','#fff'],HOU:['#03202f','#a71930','#fff'],IND:['#002c5f','#a2aaad','#fff'],JAX:['#006778','#d7a22a','#fff'],KC:['#e31837','#ffb81c','#fff'],LAC:['#0080c6','#ffc20e','#fff'],LAR:['#003594','#ffa300','#fff'],LV:['#111','#a5acaf','#fff'],MIA:['#008e97','#fc4c02','#fff'],MIN:['#4f2683','#ffc62f','#fff'],NE:['#002244','#c60c30','#fff'],NO:['#d3bc8d','#101820','#101820'],NYG:['#0b2265','#a71930','#fff'],NYJ:['#125740','#b9c4bf','#fff'],PHI:['#004c54','#a5acaf','#fff'],PIT:['#101820','#ffb612','#ffb612'],SEA:['#002244','#69be28','#fff'],SF:['#aa0000','#b3995d','#fff'],TB:['#d50a0a','#34302b','#fff'],TEN:['#0c2340','#4b92db','#fff'],WAS:['#5a1414','#ffb612','#ffb612']};
+const col=t=>C[t]||['#444','#999','#fff'];
+const badge=(t,z=34)=>{const[a,b,c]=col(t);return `<svg class="bdg" width="${z}" height="${z}" viewBox="0 0 100 100" aria-hidden="true"><path d="M33 6C40 13 60 13 67 6l15 6 16 25-15 10-6-8v55H23V39l-6 8L2 37l16-25z" fill="${a}" stroke="#8886" stroke-width="1.5"/><path d="M33 6C40 17 60 17 67 6l-4-1.500C57 11 43 11 37 4.500z" fill="${b}"/><path d="M6.500 30.500 21.500 41 17 47 2 37zM93.500 30.500 78.500 41 83 47 98 37z" fill="${b}"/><text x="50" y="66" text-anchor="middle" font-family="Saira Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="${String(t).length>2?29:36}"${String(t).length>2?' textLength="48" lengthAdjust="spacingAndGlyphs"':''} fill="${c}">${E(t)}</text></svg>`};
+const jersey=(name,num,t,z=60)=>{const[a,b,c]=col(t),w=String(name).replace(/ (Jr\.|Sr\.|II|III|IV)$/,'').split(' '),s=w.slice(1).join(' ').toUpperCase()||w[0].toUpperCase();
+ return `<svg class="jsy" width="${z}" height="${z}" viewBox="0 0 100 100" aria-hidden="true"><path d="M33 6C40 13 60 13 67 6l15 6 16 25-15 10-6-8v55H23V39l-6 8L2 37l16-25z" fill="${a}"/><path d="M33 6C40 13 60 13 67 6l-4-1.500C57 9 43 9 37 4.500z" fill="${b}"/><path d="M6.500 30.500 21.500 41 17 47 2 37zM93.500 30.500 78.500 41 83 47 98 37z" fill="${b}"/><path d="M70 17c3 25 2 52-1 77h8V39l1-14z" fill="#000" opacity=".16"/><path d="M23 94V39l1-6 .8 61zM77 94V39l-1-6-.8 61z" fill="#fff" opacity=".25"/><text x="50" y="30" text-anchor="middle" font-family="Saira Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="12"${s.length>8?' textLength="50" lengthAdjust="spacingAndGlyphs"':''} fill="${c}">${E(s)}</text>${num==null?'':`<text x="50" y="76" text-anchor="middle" font-family="Saira Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="50" fill="${c}" stroke="${b}" stroke-width="3" paint-order="stroke">${E(num)}</text>`}</svg>`};
+const art=(l,z)=>l.type==='prop'?jersey(l.player,l.num,l.team,z||60):l.type==='total'?l.game.split('@').map(t=>badge(t,34)).join(''):badge(l.side,z||56);
+const when=k=>new Date(k).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET';
+const pl=()=>S.tab==='players',sub=l=>{const g=D.games.find(x=>x.id===l.game);return E(g.away)+' at '+E(g.home)+(l.book?', '+E(l.book):'')};
+const short=l=>l.type==='ml'?l.side+' to win':l.label;
+const T={safest:['Most likely to hit','The highest chance of cashing.'],value:['Best value','The best price for the risk.'],longshot:['Long shot','Underdogs only. Big payout, rarely hits.']};
+
+const hd=g=>`<h3 class="hd2">${badge(g.away,50)}<span>${E(D.teams[g.away].name)} at ${E(D.teams[g.home].name)}</span>${badge(g.home,50)}</h3>`;
+function ticket(k){const p=P[k],des=pl()&&k==='longshot'?'Plus-money bets only. Rarely hits.':T[k][1];if(!p)return `<article class="tk"><h3>${T[k][0]}</h3><p class="mute">Not enough open games for this many legs. ${pl()?`Player lines are up for ${PG.length} games so far. `:''}Try fewer legs or more bet types.</p></article>`;
+ return `<article class="tk"><h3>${T[k][0]}</h3><p class="mute">${des}${p.book?` All at ${E(p.book)}.`:''}</p><div class="pay">${od(p.price)}</div><div>$10 pays ${money(10*p.dec)}</div>
+<ol>${p.legs.map(l=>{const g=D.games.find(x=>x.id===l.game);return `<li><span class="pic">${art(l)}</span><span class="nm"><b>${E(short(l))}</b><small>${E(g.away)} at ${E(g.home)}</small></span><span>${od(l.price)}<small class="mute">${pc(l.p)}</small></span></li>`}).join('')}</ol>
+<div>Hits about <b>${pc(p.p)}</b> of the time</div><div class="meter"><i style="width:${Math.max(1,p.p*100)}%"></i></div>
+<div>Fair payout is <b>${od(p.fairPrice)}</b></div><div class="${p.ev>0?'good':'bad'}">Expected ${p.ev>0?'gain':'loss'}: ${money(Math.abs(p.ev*10))} per $10</div>
+<button class="act" data-load="${k}">Put on my slip</button></article>`}
+
+function draw(){
+ const now=Date.now(),o={legs:S.legs,types:S.types,trust:S.trust/100,skipUnsettled:S.skip,now};
+ byId={};const open=D.games.filter(g=>Date.parse(g.kickoff)>now);
+ open.forEach(g=>M.legs(g,D.teams,S.trust/100).forEach(l=>byId[l.id]=l));
+ const teamN=Object.keys(byId),ids=new Set(open.map(g=>g.id)),rows=PR?PR.rows.filter(r=>ids.has(r.game)):[];PL=rows.map(r=>({r,l:M.propLegs(r,S.trust/100)}));PL.forEach(x=>x.l.forEach(l=>byId[l.id]=l));PG=open.filter(g=>rows.some(r=>r.game===g.id));
+ const TP=M.picks(D,o);P=pl()?(PR?M.propPicks(PR,D,{...o,kinds:S.kinds,book:S.pbook||null}):{}):TP;
+ for(const t of ['teams','players']){const b=$('tab-'+t);b.setAttribute('aria-selected',t===S.tab);b.tabIndex=t===S.tab?0:-1}
+ $('bookbox').hidden=$('find').hidden=!pl();$('bh').textContent=pl()?'Every player line':'Every game';
+ if(!S.slip||S.week!==D.week){S.slip=TP.value?TP.value.legs.map(l=>l.id):[];S.week=D.week}
+ S.slip=S.slip.filter(i=>byId[i]);
+ $('head').textContent=(typeof D.week==='number'?'Week '+D.week:D.week)+' parlays';
+ const old=(now-Date.parse(D.updated))/36e5>(LIVE?2:36);
+ $('sub').textContent=pl()?(PR?`Player lines from ${PR.asOf}, for ${PG.length} of ${open.length} games. Books post the rest closer to kickoff.`:'No player lines are posted for this week yet.'):(old?(LIVE?'Updates are running late. ':'These odds are more than a day old. '):'')+'Updated '+when(D.updated)+'. '+open.length+' games still to play.'+(LIVE&&!old?' Refreshes about every 20 minutes.':'');
+ $('nseg').innerHTML=[2,3,4,5,6].map(n=>`<button data-n="${n}" aria-pressed="${n===S.legs}">${n}</button>`).join('');
+ $('tseg').innerHTML=(pl()?[['yards','Yards'],['catches','Catches'],['tds','TDs']]:[['ml','Winner'],['spread','Spread'],['total','Total']]).map(([t,n])=>`<button data-t="${t}" aria-pressed="${(pl()?S.kinds:S.types).includes(t)}">${n}</button>`).join('');
+ $('tix').innerHTML=Object.keys(T).map(ticket).join('');
+ const pool=pl()?PL.flatMap(x=>x.l):teamN.map(i=>byId[i]),pos=pool.filter(l=>l.ev>0).length,tot=pool.length;
+ $('verdict').textContent=pos?`The model rates ${pos} of ${tot} bets this week as better than their price. Those edges are small, and no past results back them up yet.${pl()?' Most come from two books posting different numbers, and those gaps close fast, so check the line is still there.':''}`:'No bet this week looks better than its price. The smart play is to skip or bet very small.';
+ if(pl())players();else $('games').innerHTML=open.map(g=>{const L=M.legs(g,D.teams,S.trust/100),f=M.forecast(g,D.teams),b=(l)=>l?`<button data-leg="${E(l.id)}" aria-pressed="${S.slip.includes(l.id)}"><b>${E(l.type==='ml'?l.side:l.label)}</b><small>${od(l.price)} · ${pc(l.p)}</small></button>`:'<span></span>',q=(t,i)=>b(L.filter(l=>l.type===t)[i]);
+  const mv=g.spread!=null&&g.openSpread!=null&&g.openSpread!==g.spread?`${E(g.home)} opened ${g.openSpread>0?'+':''}${g.openSpread}, now ${g.spread>0?'+':''}${g.spread}. `:'',mt=g.total!=null&&g.openTotal!=null&&Math.abs(g.openTotal-g.total)>=2?`Total moved from ${g.openTotal} to ${g.total}. `:'';
+  const fm=Math.round(Math.abs(f.margin));
+  return `<article class="g"><div>${hd(g)}<p class="mute">${when(g.kickoff)}</p>${g.unsettled?'<span class="wait">Quarterback unsettled</span>':''}<p>${E(g.note||'')}</p><p class="mute">${mv}${mt}Own forecast: ${fm?E(f.margin>0?g.home:g.away)+' by '+fm:'even'}, ${Math.round(f.total)} total points.</p></div>
+<div class="opts"><span class="hd">Winner</span><span class="hd">Spread</span><span class="hd">Total</span>${q('ml',0)}${q('spread',0)}${q('total',0)}${q('ml',1)}${q('spread',1)}${q('total',1)}</div></article>`}).join('')||'<p>All of this week\'s games have started. New picks arrive after the next lines are posted.</p>';
+ slip();save();
+}
+function players(){
+ const q=S.pq?S.pq.toLowerCase().trim():'',nm=r=>(r.player+' '+r.team+' '+(D.teams[r.team]||{}).name).toLowerCase();
+ const b=(l,t)=>`<button data-leg="${E(l.id)}" aria-pressed="${S.slip.includes(l.id)}"><b>${t}</b><small>${od(l.price)} · ${pc(l.p)}</small><small>${E(l.book)}</small></button>`;
+ $('games').innerHTML=PG.map(g=>{const xs=PL.filter(x=>x.r.game===g.id&&x.r.stat===S.pstat&&nm(x.r).includes(q)).sort((a,b)=>S.pstat==='td'?b.l[0].p-a.l[0].p:b.r.mid-a.r.mid);
+  return xs.length?`<article class="pg">${hd(g)}<p class="mute" style="margin-bottom:10px">${when(g.kickoff)}</p><div class="pls">${xs.map(({r,l})=>`<div class="pr"><div class="who">${jersey(r.player,r.num,r.team,58)}<div><b>${E(r.player)}</b><small class="mute">${E(r.team)}${r.num!=null?' #'+E(r.num):''}${r.proj!=null&&r.stat!=='td'?', projected '+E(r.proj):''}</small>${r.flag?`<span class="wait">${E(r.flag)}</span>`:''}</div></div>${r.stat==='td'?'<span></span>'+b(l[0],'Scores'):b(l[0],'Over '+E(l[0].line))+b(l[1],'Under '+E(l[1].line))}</div>`).join('')}</div></article>`:''}).join('')||`<p>${PG.length?'No lines match. Try another stat or name.':'No player lines are posted yet. They usually go up a few days before each game.'}</p>`;
+}
+function slip(){
+ const ls=S.slip.map(i=>byId[i]),c=ls.length?M.combine(ls):null;
+ $('slipmsg').textContent=ls.length?ls.length+(ls.length===1?' bet':' bets'):'Empty. Tap any bet below to start.';
+ $('sliplist').innerHTML=ls.map(l=>{const g=D.games.find(x=>x.id===l.game);return `<li><span class="pic">${art(l,48)}</span><span class="nm"><b>${E(short(l))}</b> <span class="mute">${sub(l)}, ${od(l.price)}</span></span><button class="x" data-rm="${E(l.id)}" aria-label="Remove ${E(short(l))}">Remove</button></li>`}).join('');
+ $('slipout').hidden=!c;$('clear').hidden=!c;if(!c)return;
+ $('slipnums').innerHTML=[['Listed payout',od(c.price)],['Chance it hits',pc(c.p)],['Fair payout',od(c.fairPrice)]].map(([a,b])=>`<div><small>${a}</small><span class="big">${b}</span></div>`).join('');
+ const bks=new Set(ls.map(l=>l.book).filter(Boolean)),mixed=bks.size>1?' These prices come from different books, and a parlay has to be at one, so enter your book\'s payout.':'';
+ const raw=S.book.replace(/[−–]/g,'-').replace(/[,\s]/g,''),bk=raw?Number(raw):null,ok=bk==null||Math.abs(bk)>=100,d=ok&&bk!=null?M.dec(bk):c.dec,st=Math.max(0,parseFloat(S.stake)||0),ev=c.p*d-1;
+ $('slipv').innerHTML=!ok?'Enter the payout as American odds, such as +600.':`$${st.toFixed(2)} pays <b>${money(st*d)}</b> if every bet hits. Over many bets like this, expect to <b class="${ev>0?'good':'bad'}">${ev>0?'gain':'lose'} ${money(Math.abs(ev*st))}</b> each time. ${ev>0?'The payout beats the model\'s fair price.':'It only makes sense if your book pays more than '+od(c.fairPrice)+'.'}${mixed}`;
+}
+function record(){
+ const done=H.filter(h=>h.result),u=done.reduce((s,h)=>s+(h.units||0),0),L=H.flatMap(h=>h.legs).filter(l=>l.result==='won'||l.result==='lost');
+ $('recmsg').textContent=!H.length?'Nothing graded yet. Each week\'s default 3-leg picks get saved here before the first game, then graded as results come in.':done.length?`${done.filter(h=>h.result==='won').length} of ${done.length} parlays hit, ${u>=0?'up':'down'} ${money(Math.abs(u*10))} at $10 each. Single bets: ${L.filter(l=>l.result==='won').length} of ${L.length} hit, against ${L.reduce((s,l)=>s+l.p,0).toFixed(1)} expected.`:'Picks are locked and waiting on results.';
+ $('rectab').innerHTML=H.length?'<table><thead><tr><th>Week</th><th>Parlay</th><th>Result</th></tr></thead><tbody>'+[...H].reverse().map(h=>`<tr><td>${E(h.week)}</td><td><b>${E((h.style.startsWith('p-')?'Players: ':'')+(T[h.style.replace('p-','')]||[h.style])[0])}</b> ${od(Number(h.price))}<br>${h.legs.map(l=>E(l.label)+(l.type==='total'?' ('+E(l.away)+'–'+E(l.home)+')':'')+(l.result?' '+E(l.result):'')).join(', ')}</td><td>${E(h.result||'open')}</td></tr>`).join('')+'</tbody></table>':'';
+}
+const flip=id=>{if(S.slip.includes(id))S.slip=S.slip.filter(x=>x!==id);else{const g=byId[id].game;S.slip=S.slip.filter(x=>byId[x].game!==g).concat(id)}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!D)return;const d=b.dataset;let sel=null;
+ if(d.tab){go(d.tab);return}
+ if(d.n){S.legs=+d.n;sel=`[data-n="${d.n}"]`}
+ else if(d.t){const k=pl()?'kinds':'types',h=S[k].includes(d.t);if(h&&S[k].length===1)return;S[k]=h?S[k].filter(x=>x!==d.t):[...S[k],d.t];sel=`[data-t="${d.t}"]`}
+ else if(d.load){S.slip=P[d.load].legs.map(l=>l.id);S.book='';$('book').value='';draw();$('slip').scrollIntoView();return}
+ else if(d.leg){flip(d.leg);sel=`[data-leg="${CSS.escape(d.leg)}"]`}
+ else if(d.rm)S.slip=S.slip.filter(x=>x!==d.rm);
+ else if(b.id==='clear')S.slip=[];else return;
+ draw();if(sel)document.querySelector(sel)?.focus({preventScroll:true})});
+const go=t=>{S.tab=t;try{history.replaceState(null,'','#'+t)}catch{}if(D)draw()};
+const fromHash=()=>{const h=location.hash.slice(1);if(h==='teams'||h==='players')S.tab=h};fromHash();addEventListener('hashchange',()=>{fromHash();if(D)draw()});
+document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const t=pl()?'teams':'players';go(t);$('tab-'+t).focus()}});
+S.pq=S.pq||'';$('pq').value=S.pq;$('pq').addEventListener('input',e=>{S.pq=e.target.value;if(D){players();save()}});
+$('pstat').value=S.pstat;$('pstat').addEventListener('change',e=>{S.pstat=e.target.value;if(D)draw()});
+$('pbook').addEventListener('change',e=>{S.pbook=e.target.value;if(D)draw()});
+for(const k of ['book','stake']){$(k).value=S[k];$(k).addEventListener('input',e=>{S[k]=e.target.value;if(D){slip();save()}})}
+const tv=()=>$('tv').textContent=S.trust+'%';$('trust').value=S.trust;tv();$('trust').addEventListener('input',e=>{S.trust=+e.target.value;tv();if(D)draw()});
+$('skip').checked=S.skip;$('skip').addEventListener('change',e=>{S.skip=e.target.checked;if(D)draw()});
+const LIVE=!!window.LIVE,get=f=>fetch(f+'.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(f);return r.json()});
+const books=()=>{const bs=PR?[...new Set(PR.rows.flatMap(r=>[r.over,r.under,r.yes]).filter(Boolean).map(q=>q.book))].sort():[];if(!bs.includes(S.pbook))S.pbook='';$('pbook').innerHTML='<option value="">Best single book</option>'+bs.map(b=>`<option>${E(b)}</option>`).join('');$('pbook').value=S.pbook};
+const credits=d=>{const link=(u,n)=>/^https:\/\//.test(u||'')?`<a href="${E(u)}">${E(n)}</a>`:E(n);
+ $('src').innerHTML=`Odds from ${link(d.oddsUrl,d.oddsSource)} as of ${E(d.oddsAsOf)}. Injuries from ${link(d.injuryUrl,d.injurySource)} and team news. Team scoring from ${link(d.statsUrl,d.statsSource)}.${PR?` Player lines from ${link(PR.url,PR.source)} as of ${E(PR.asOf)}.${PR.projSource?' '+E(PR.projSource):''}`:''} Your book's numbers will differ, so check before you bet. Jerseys are original drawings in team colors, not official NFL artwork.`};
+let stamp='';
+const load=()=>Promise.all([get('data'),get('history').catch(()=>H),get('props').catch(()=>PR)]).then(([d,h,p])=>{const s=[d.updated,p&&p.asOf,h.length,h.filter(x=>x.result).length].join();if(s===stamp)return;stamp=s;D=d;H=h;PR=p&&p.week===d.week&&p.season===d.season?p:null;books();draw();record();credits(d)});
+load().catch(()=>{$('sub').textContent='This week\'s odds could not be loaded. Reload the page to try again.'});
+setInterval(()=>{if(!document.hidden)load().catch(()=>{})},LIVE?12e4:6e5);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load().catch(()=>{})});
+}
+</script></body></html>
