@@ -32,6 +32,16 @@ calls=[];await refresh({store,key:'SECRET',now:t0+24e5,log});assert.equal(calls.
 bad=true;r=await refresh({store,now:t0+36e5,log});const g3=r.data.games[3];assert(!g3||g3.ml===null);bad=false;
 broken={injuries:1};const before=mem.data;await assert.rejects(refresh({store,now:t0+48e5,log}));assert.equal(mem.data,before);broken={'odds-api':1};let L='';r=await refresh({store,key:'SECRET',now:t0+50e5,log:(...a)=>L+=a.join(' ')});assert.equal(r.data.games.length,16);assert(!L.includes('SECRET'));broken={};
 // 4. lock within 24h, once; close-in props every 20 min; settle and freeze lines
-const t1=Date.parse('2026-12-24T23:00Z');calls=[];r=await refresh({store,key:'SECRET',now:t1,log});assert(r.history.length>=3&&r.history.length<=6);const locked=r.history.length;calls=[];r=await refresh({store,key:'SECRET',now:t1+12e5,log});assert.equal(r.history.length,locked);assert(calls.some(c=>c.includes('events/o0/odds'))&&calls.filter(c=>c.includes('/events/o')).length===1,'only the close game');
-G.forEach(g=>done[g.id]=[24,20]);r=await refresh({store,key:'SECRET',now:Date.parse('2026-12-29T06:00Z'),log});assert(r.history.every(h=>h.result),JSON.stringify(r.history.filter(h=>!h.result)));assert.equal(r.data.games[0].total,37.5);
+const t1=Date.parse('2026-12-24T23:00Z');calls=[];r=await refresh({store,key:'SECRET',now:t1,log});assert.equal(r.history.filter(h=>h.style==='safest').length,5);assert.equal(r.history.filter(h=>h.style==='pick').length,3);const locked=r.history.length;calls=[];r=await refresh({store,key:'SECRET',now:t1+12e5,log});assert.equal(r.history.length,locked);assert(calls.some(c=>c.includes('events/o0/odds'))&&calls.filter(c=>c.includes('/events/o')).length===1,'only the close game');
+G.forEach(g=>done[g.id]=[24,20]);r=await refresh({store,key:'SECRET',now:Date.parse('2026-12-29T06:00Z'),log});assert(r.history.every(h=>h.result&&h.legs.every(l=>l.result)),JSON.stringify(r.history.filter(h=>!h.result)));assert.equal(r.data.games[0].total,37.5);
 console.log('all passed; first paid run made',n1,'prop calls; locked',locked,r.history.map(h=>h.style+' '+h.result).join(', '));
+
+// Tickets: up to 12 legs, same-game only when needed, never two sides of one bet
+const M=(await import('../lib/model.cjs')).default,nw=Date.parse('2026-12-23T00:00Z');
+const t12=M.picks(seed.data,{legs:12,now:nw}),p12=M.propPicks(seed.props,seed.data,{legs:12,now:nw}),p4=M.propPicks(seed.props,seed.data,{legs:4,now:nw});
+assert.equal(t12.safest.legs.length,12);assert(!t12.safest.sameGame);assert.equal(p12.safest.legs.length,12);assert(p12.safest.sameGame);assert(!p4.safest.sameGame);
+for(const x of [...Object.values(t12),...Object.values(p12)])if(x)assert.equal(new Set(x.legs.map(M.slot)).size,x.legs.length);
+// Accuracy waits for every game in a parlay
+const mk1=(res,k,all)=>({style:'safest',p:.5,result:res,legs:Array.from({length:k},(_,i)=>({result:i||all?'won':null}))});
+const ac=M.accuracy([mk1('won',2,true),mk1('lost',3,true),mk1('lost',3,false)]);assert.deepEqual([ac.parlays.n,ac.parlays.hit],[2,1]);
+console.log('ticket and accuracy tests passed');

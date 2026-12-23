@@ -48,13 +48,15 @@
   }
   function combine(ls) {
     const p = ls.reduce((s, l) => s * l.p, 1), d = ls.reduce((s, l) => s * dec(l.price), 1);
-    return { legs: ls, p, dec: d, price: amer(d), fairPrice: amer(1 / p), ev: p * d - 1 };
+    return { legs: ls, p, dec: d, price: amer(d), fairPrice: amer(1 / p), ev: p * d - 1, sameGame: new Set(ls.map(l => l.game)).size < ls.length };
   }
-  /* Best n legs by score, one per game (same-game legs are correlated, so never multiplied). */
+  /* Best n legs by score. One per game first; only if there aren't enough games, add a second kind of bet
+     (or another player) from the same game. Those legs affect each other, so such a ticket is marked sameGame. */
+  const slot = l => l.game + '|' + (l.type === 'prop' ? l.player : l.type === 'total' ? 't' : 's');
   function top(ls, n, score) {
-    const seen = new Set(), out = [];
-    for (const l of [...ls].sort((a, b) => score(b) - score(a))) if (!seen.has(l.game)) { seen.add(l.game); out.push(l); if (out.length === n) return combine(out); }
-    return null;
+    const s = [...ls].sort((a, b) => score(b) - score(a)), out = [], games = new Set(), slots = new Set();
+    for (const key of [l => games.has(l.game), l => slots.has(slot(l))]) for (const l of s) { if (out.length === n) break; if (!key(l) && !out.includes(l)) { games.add(l.game); slots.add(slot(l)); out.push(l); } }
+    return out.length === n ? combine(out) : null;
   }
   function picks(data, o = {}) {
     const n = o.legs || 3, types = o.types || ['ml', 'spread', 'total'], now = o.now || Date.now(), skip = o.skipUnsettled !== false;
@@ -121,26 +123,46 @@
     const x = l.type === 'total' ? (s[0] + s[1] - l.line) * (l.side === 'Over' ? 1 : -1) : side + (l.type === 'spread' ? l.line : 0);
     return x > 0 ? 'won' : x < 0 ? 'lost' : 'push';
   }
-  /* Locks the week's default picks into the history once. */
+  const saved = (l, g) => ({ game: l.game, away: g.away, home: g.home, type: l.type, side: l.side, line: l.line, price: l.price, p: l.p, label: l.label, ...(l.type === 'prop' ? { player: l.player, num: l.num, team: l.team, stat: l.stat, book: l.book } : {}), result: null });
+  /* Saves the week's parlays once, before its first game: "most likely to hit" at 2 to 6 legs, and the 3-leg value and long-shot tickets. */
   function lock(data, history, now, props) {
-    if (history.some(h => h.season === data.season && h.week === data.week)) return history;
-    const t = picks(data, { now }), q = props && props.week === data.week ? propPicks(props, data, { now }) : {}, gm = Object.fromEntries(data.games.map(g => [g.id, g]));
-    const p = { ...t, 'p-safest': q.safest, 'p-value': q.value, 'p-longshot': q.longshot };
-    for (const style in p) if (p[style]) history.push({
-      season: data.season, week: data.week, style, locked: new Date(now || Date.now()).toISOString(), p: p[style].p, price: p[style].price, result: null,
-      legs: p[style].legs.map(l => ({ game: l.game, away: gm[l.game].away, home: gm[l.game].home, type: l.type, side: l.side, line: l.line, price: l.price, p: l.p, label: l.label, ...(l.type === 'prop' ? { player: l.player, stat: l.stat, book: l.book } : {}), result: null }))
-    });
+    if (history.some(h => h.season === data.season && h.week === data.week && h.style !== 'pick')) return history;
+    const gm = Object.fromEntries(data.games.map(g => [g.id, g])), at = new Date(now || Date.now()).toISOString();
+    const add = (style, t) => { if (t && !t.sameGame) history.push({ season: data.season, week: data.week, style, locked: at, p: t.p, price: t.price, result: null, legs: t.legs.map(l => saved(l, gm[l.game])) }); };
+    for (const legs of [2, 3, 4, 5, 6]) {
+      const t = picks(data, { now, legs }), q = props && props.week === data.week ? propPicks(props, data, { now, legs }) : {};
+      add('safest', t.safest); add('p-safest', q.safest);
+      if (legs === 3) { add('value', t.value); add('longshot', t.longshot); add('p-value', q.value); add('p-longshot', q.longshot); }
+    }
     return history;
   }
-  /* Settles open parlays. A push drops the leg; units assume 1 unit staked. */
+  /* One winner pick per game, kept current until kickoff and then frozen. */
+  function lockPicks(data, history, now) {
+    for (const g of data.games) {
+      const left = Date.parse(g.kickoff) - now; if (left <= 0 || left > 864e5 || !g.ml) continue;
+      const l = legs(g, data.teams).filter(x => x.type === 'ml').sort((a, b) => b.p - a.p)[0];
+      const row = { season: data.season, week: data.week, style: 'pick', locked: new Date(now).toISOString(), p: l.p, price: l.price, result: null, legs: [saved(l, g)] };
+      const i = history.findIndex(h => h.style === 'pick' && h.season === data.season && h.week === data.week && h.legs[0].game === g.id);
+      if (i < 0) history.push(row); else if (!history[i].result) history[i] = row;
+    }
+    return history;
+  }
+  /* Grades saved tickets. A ticket is lost at its first miss, but every leg still gets graded. A push drops the leg. */
   function settle(history, scores, stats) {
-    for (const h of history) if (!h.result) {
+    for (const h of history) {
       for (const l of h.legs) if (!l.result) l.result = gradeLeg(l, l, scores, stats);
+      if (h.result) continue;
       const r = h.legs.map(l => l.result);
       if (r.includes('lost')) { h.result = 'lost'; h.units = -1; }
       else if (r.every(Boolean)) { const w = h.legs.filter(l => l.result === 'won'); h.result = w.length ? 'won' : 'push'; h.units = w.reduce((s, l) => s * dec(l.price), 1) - 1; }
     }
     return history;
+  }
+  /* Hit rates. A parlay counts only when all its games are done; otherwise early misses would drag the number down mid-week. */
+  function accuracy(history) {
+    const done = h => h.legs.every(l => l.result) && h.result !== 'push', rate = a => ({ n: a.length, hit: a.filter(h => h.result === 'won').length, expected: a.reduce((s, h) => s + h.p, 0) });
+    const par = history.filter(h => /^(p-)?safest$/.test(h.style) && done(h));
+    return { parlays: rate(par), bySize: [2, 3, 4, 5, 6].map(k => ({ legs: k, ...rate(par.filter(h => h.legs.length === k)) })), picks: rate(history.filter(h => h.style === 'pick' && done(h))) };
   }
   /* Problems that should stop a refresh from publishing. */
   function check(data) {
@@ -159,6 +181,6 @@
     }
     return e;
   }
-  const api = { dec, amer, forecast, legs, combine, picks, lock, settle, check, propCenter, propEV, propLegs, propPicks, checkProps, STAT, TRUST };
+  const api = { dec, amer, forecast, legs, combine, picks, lock, lockPicks, accuracy, slot, settle, check, propCenter, propEV, propLegs, propPicks, checkProps, STAT, TRUST };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Model = api;
 })(typeof window !== 'undefined' ? window : globalThis);
