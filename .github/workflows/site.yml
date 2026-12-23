@@ -3,7 +3,8 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '11,31,51 * * * *'
+    # GitHub skips many scheduled starts, so offer one every 5 minutes; the "due" step keeps real updates about 20 minutes apart.
+    - cron: '3-58/5 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -18,20 +19,27 @@ jobs:
     timeout-minutes: 10
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Test the model and the update job
-        run: node test/test.mjs
       - name: Load the last saved data
         run: |
           mkdir -p state
           if git fetch --depth 1 origin data 2>/dev/null; then git archive FETCH_HEAD | tar -x -C state; fi
+      - name: Is an update due?
+        id: due
+        run: node scripts/due.mjs
+        env:
+          EVENT: ${{ github.event_name }}
+      - name: Test the model and the update job
+        if: steps.due.outputs.due == 'true'
+        run: node test/test.mjs
       - name: Get new odds, injuries and scores
         id: update
+        if: steps.due.outputs.due == 'true'
         run: node scripts/update.mjs
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
@@ -46,7 +54,18 @@ jobs:
           git commit -qm "Latest data"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" data
       - uses: actions/upload-pages-artifact@v3
+        if: steps.due.outputs.due == 'true'
         with:
           path: public
+      # GitHub sometimes can't see the upload for a few seconds, so wait, and try twice.
+      - if: steps.due.outputs.due == 'true'
+        run: sleep 10
       - id: deploy
+        if: steps.due.outputs.due == 'true'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
