@@ -1,4 +1,4 @@
-# NFL-PARLEY
+# Probable Parleys
 
 An NFL parlay calculator. It estimates each bet's real chance from sportsbook odds, team scoring and injuries, then suggests parlays that use one bet per game. These are estimates, not guarantees.
 

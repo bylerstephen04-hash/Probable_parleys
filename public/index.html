@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NFL parlay model</title>
+<title>Probable Parleys</title>
 <meta name="claude:search" content="NFL parlay picker that ranks each week's best parlays from sportsbook odds, injuries and team scoring. Has a Teams tab and a Players tab for player props, each with three suggested parlay tickets, a slip to build your own, every game's legs with estimated win chances, and a record of past picks. Green football-field look with white tickets, team-color jerseys and numbered player jerseys. Also known as a betting model or parlay calculator.">
-<meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Parlays"><meta name="theme-color" content="#14603a">
+<meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Probable Parleys"><meta name="theme-color" content="#14603a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Saira:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--turf:light-dark(#14603a,#0d3f27);--turf2:light-dark(#176a41,#0f472c);--yard:light-dark(#237a4e,#1a5636);--bg:light-dark(#fff,#0c120f);--ink:light-dark(#10201a,#eaf2ed);--mute:light-dark(#51635a,#a3b5ab);--line:light-dark(#d3ddd7,#2b3a32);--flag:#ffd21f;--card:light-dark(#fff,#16201b);--good:light-dark(#0c6b3a,#6fdc9f);--bad:light-dark(#b3261e,#ff9a8f)}
@@ -23,6 +23,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;min-height:
 #field a{color:#fff}.tabs{display:flex;gap:28px;margin-top:22px;border-bottom:2px solid #fff6}.tabs button{background:none;border:0;border-bottom:5px solid transparent;margin-bottom:-2px;padding:4px 2px 8px;color:#fff;font:800 28px/1 "Saira Condensed","Arial Narrow",sans-serif}.tabs button[aria-selected=true]{border-color:var(--flag)}
 #pbook{display:block;height:44px;background:#0d3f27;color:#fff;border:1px solid #fff8;padding:0 10px;font-size:16px;margin-top:4px}
 .sub{margin-top:8px;font-size:17px}
+#brand{font:800 24px/1.1 "Saira Condensed","Arial Narrow",sans-serif;color:var(--flag);margin-bottom:6px}
 .ctl{display:flex;flex-wrap:wrap;gap:12px 24px;margin:22px 0;align-items:end}
 .ctl fieldset{border:0;padding:0;margin:0}.ctl legend,.ctl label.t{padding:0;font-size:14px;margin-bottom:4px;display:block}.ctl label.t{margin:0}.ctl label.t[hidden]{display:none}
 .seg{display:flex}.seg button{background:#0003;border:1px solid #fff8;color:#fff;padding:0 14px;margin-left:-1px;font-weight:600}
@@ -39,7 +40,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;min-height:
 .act{border:0;background:var(--turf);color:#fff;font-weight:600;padding:0 16px;margin-top:14px}
 </style>
 <section class="band" id="field"><div class="in">
-<h1 id="head">NFL parlay model</h1><p class="sub" id="sub">Loading this week's odds…</p>
+<p id="brand">Probable Parleys</p><h1 id="head">This week's parlays</h1><p class="sub" id="sub">Loading this week's odds…</p>
 <div class="tabs" role="tablist" aria-label="Parlay type"><button role="tab" id="tab-teams" data-tab="teams" aria-controls="board">Teams</button><button role="tab" id="tab-players" data-tab="players" aria-controls="board">Players</button></div>
 <div class="ctl">
 <fieldset><legend>Legs</legend><div class="seg" id="nseg"></div></fieldset>
