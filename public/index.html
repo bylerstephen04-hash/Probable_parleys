@@ -24,6 +24,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;min-height:
 @media(max-width:480px){#acc{padding:6px 10px}#acc b{font-size:30px}#acc span{max-width:104px}h1{font-size:32px}}
 .step{display:flex}.step button{width:48px;background:#0003;border:1px solid #fff8;color:#fff;font-size:22px;font-weight:600}.step input{width:64px;height:44px;text-align:center;background:var(--flag);color:#10201a;border:0;font-weight:600;font-size:18px;border-radius:0;appearance:textfield;-moz-appearance:textfield}.step input::-webkit-inner-spin-button{appearance:none}
 .tabs{display:flex;gap:28px;margin-top:22px;border-bottom:2px solid #fff6}.tabs button{background:none;border:0;border-bottom:5px solid transparent;margin-bottom:-2px;padding:4px 2px 8px;color:#fff;font:800 28px/1 "Saira Condensed","Arial Narrow",sans-serif}.tabs button[aria-selected=true]{border-color:var(--flag)}
+@media(max-width:480px){.tabs{gap:0;justify-content:space-between}.tabs button{font-size:22px}}
 #pbook{display:block;height:44px;background:#0d3f27;color:#fff;border:1px solid #fff8;padding:0 10px;font-size:16px;margin-top:4px}
 .sub{margin-top:8px;font-size:17px}
 #brand{font:800 24px/1.1 "Saira Condensed","Arial Narrow",sans-serif;color:var(--flag);margin-bottom:6px}
@@ -44,8 +45,8 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;min-height:
 .act{border:0;background:var(--turf);color:#fff;font-weight:600;padding:0 16px;margin-top:14px}
 </style>
 <section class="band" id="field"><div class="in">
-<div class="top"><div><p id="brand">Probable Parleys</p><h1 id="head">This week's parlays</h1></div><button id="acc" data-tab="results" aria-label="Accuracy, open results"><small>Accuracy</small><b id="accn">–</b><span id="accd">No results yet</span></button></div><p class="sub" id="sub">Loading this week's odds…</p>
-<div class="tabs" role="tablist" aria-label="Parlay type"><button role="tab" id="tab-teams" data-tab="teams" aria-controls="board">Teams</button><button role="tab" id="tab-players" data-tab="players" aria-controls="board">Players</button><button role="tab" id="tab-results" data-tab="results" aria-controls="rec">Results</button></div>
+<div class="top"><div><p id="brand">Probable Parleys<span id="who"></span></p><h1 id="head">This week's parlays</h1></div><button id="acc" data-tab="results" aria-label="Accuracy, open results"><small>Accuracy</small><b id="accn">–</b><span id="accd">No results yet</span></button></div><p class="sub" id="sub">Loading this week's odds…</p>
+<div class="tabs" role="tablist" aria-label="Parlay type"><button role="tab" id="tab-teams" data-tab="teams" aria-controls="board">Teams</button><button role="tab" id="tab-players" data-tab="players" aria-controls="board">Players</button><button role="tab" id="tab-results" data-tab="results" aria-controls="rec">Results</button><button role="tab" id="tab-slips" data-tab="slips" aria-controls="mine">My slips</button></div>
 <div class="ctl" id="ctl">
 <div><label for="legs" class="t" style="margin-bottom:4px">Picks per parlay</label><div class="step"><button data-step="-1" aria-label="Fewer picks">−</button><input id="legs" type="number" min="2" max="16" inputmode="numeric" value="3"><button data-step="1" aria-label="More picks">+</button></div></div>
 <fieldset><legend>Bet types</legend><div class="seg" id="tseg"></div></fieldset>
@@ -54,6 +55,15 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;min-height:
 <div class="tix" id="tix"></div>
 <p class="sub" id="verdict" style="margin-top:24px"></p>
 </div></section>
+
+<style>
+#hello{background:var(--flag);color:#10201a;padding-block:20px}#hello h2{font-size:28px}#hello form{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:end}#hello label{font-size:15px}
+#uname{display:block;height:44px;width:230px;max-width:100%;border:2px solid #10201a;background:#fff;color:#10201a;padding:0 10px;font-size:16px;margin-top:4px}
+#hello button{border:2px solid #10201a;background:none;color:#10201a;padding:0 16px;font-weight:600}#hello button.go{background:#10201a;color:#fff}#hello p{margin-top:8px}
+</style>
+<section class="band" id="hello" hidden><div class="in"><h2>Pick a username to save your slips</h2>
+<form id="uform"><label>Username<input id="uname" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="3 to 20 letters or numbers"></label><button class="go">Create</button><button type="button" id="mineb">I already have one</button><button type="button" id="later">Not now</button></form>
+<p id="umsg" role="status"></p><p>There's no password, so anyone who types your username can see your slips. Don't use your full name.</p></div></section>
 
 <style>
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:28px 48px}
@@ -67,7 +77,7 @@ input.f{height:44px;border:1px solid var(--mute);background:var(--card);padding:
 <div><h2>Your slip</h2><p class="mute" id="slipmsg"></p><ul id="sliplist"></ul><button class="x" id="clear">Clear slip</button></div>
 <div id="slipout"><div class="nums" id="slipnums"></div>
 <div class="nums"><label>Your book's payout<input class="f" id="book" inputmode="text" placeholder="+600" autocomplete="off"></label><label>Your bet, in dollars<input class="f" id="stake" inputmode="decimal" value="10" autocomplete="off"></label></div>
-<p id="slipv" aria-live="polite"></p></div>
+<p id="slipv" aria-live="polite"></p><button class="act" id="saveslip">Save this slip</button><p id="savemsg" role="status" style="margin-top:8px"></p></div>
 </div></section>
 
 <style>
@@ -96,9 +106,11 @@ input.f{height:44px;border:1px solid var(--mute);background:var(--card);padding:
 .res{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px;margin:14px 0 36px}.rc{border:1px solid var(--line);border-top:5px solid var(--mute);padding:14px;background:var(--card)}.rc.won{border-top-color:var(--good)}.rc.lost{border-top-color:var(--bad)}
 .rc ul{list-style:none;padding:0;margin:10px 0 0}.rc li{display:flex;gap:10px;align-items:center;padding:5px 0;border-top:1px solid var(--line)}.rc li>span:last-child{flex:none;margin-left:auto;font-weight:600}
 .res.pk{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:0 28px}.pk>div{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:6px 0}.pk>div>span:last-child{flex:none;margin-left:auto;font-weight:600}
+.rc .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.mh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;margin-bottom:24px}
 #how h3{margin-bottom:6px}#how a{color:inherit}#how input[type=range]{width:100%;height:44px;accent-color:var(--turf)}
 </style>
 <section class="band" id="rec" hidden><div class="in"><div id="recout"></div></div></section>
+<section class="band" id="mine" hidden><div class="in"><div id="mineout"></div></div></section>
 <section class="band" id="how"><div class="in"><h2 style="margin-bottom:20px">How it picks</h2><div class="two">
 <div><h3>Strip out the book's cut</h3><p>Each pair of prices adds up to more than 100%. Removing the extra gives the market's real estimate for each side.</p></div>
 <div><h3>Compare with its own forecast</h3><p>Points scored and allowed, home field and hand-set adjustments for key injuries give a second opinion. When a line has moved a lot, the model trusts the market more, down to ignoring its own view at 5 points.</p></div>
@@ -111,6 +123,7 @@ input.f{height:44px;border:1px solid var(--mute);background:var(--card);padding:
 
 <script>window.LIVE=true;navigator.serviceWorker?.register("sw.js").catch(()=>{})</script>
 <script src="model.js"></script>
+<script src="accounts.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),M=window.Model;
@@ -120,8 +133,19 @@ const S={tab:'teams',kinds:['yards','catches','tds'],book:'',pbook:'',pstat:'rec
 try{Object.assign(S,JSON.parse(localStorage.getItem('parlay')||'{}'))}catch{}
 if(window.claude?.hot?.data)Object.assign(S,window.claude.hot.data);
 window.claude?.hot?.snapshot(()=>S);
-const save=()=>{try{localStorage.setItem('parlay',JSON.stringify(S))}catch{}};
-let D,PR,PL=[],PG=[],H=[],P,byId={};
+let box;try{box=window.localStorage}catch{}
+const U=window.Accounts.make({storage:box||{getItem:()=>null,setItem:()=>{throw 0},removeItem(){}},fetch:(...a)=>fetch(...a)});
+const KEEP=['slip','week','legs','types','kinds','trust','skip','stake','book','pbook','pstat'];let cloudMsg='',syncT;
+const save=()=>{try{localStorage.setItem('parlay',JSON.stringify(S))}catch{}if(U.name&&U.setDraft(Object.fromEntries(KEEP.map(k=>[k,S[k]]))))soon()};
+/* Settings saved under the username; checked because they can come from another device. */
+const applyDraft=()=>{const d=U.draft;if(!d)return;const ar=(x,ok)=>Array.isArray(x)&&x.length&&x.every(v=>ok.includes(v));
+ if(Array.isArray(d.slip)&&d.slip.every(x=>typeof x==='string'))S.slip=d.slip.slice(0,40);if(typeof d.week==='number'||typeof d.week==='string')S.week=d.week;if(d.legs>=2&&d.legs<=16)S.legs=Math.round(d.legs);
+ if(ar(d.types,['ml','spread','total']))S.types=d.types;if(ar(d.kinds,['yards','catches','tds']))S.kinds=d.kinds;if(d.trust>=0&&d.trust<=40)S.trust=+d.trust;if(typeof d.skip==='boolean')S.skip=d.skip;
+ for(const k of ['stake','book','pbook'])if(typeof d[k]==='string')S[k]=d[k].slice(0,40);if(['recYds','rushYds','passYds','rec','passTd','td'].includes(d.pstat))S.pstat=d.pstat;
+ $('book').value=S.book;$('stake').value=S.stake;$('trust').value=S.trust;$('tv').textContent=S.trust+'%';$('skip').checked=S.skip;$('pstat').value=S.pstat;$('pbook').value=S.pbook};
+const soon=()=>{if(!U.cloud)return;clearTimeout(syncT);syncT=setTimeout(sync,2500)};
+async function sync(){if(!U.name)return;const at=U.draftAt;try{const r=await U.sync();if(r==='none')return;cloudMsg=r==='ok'?'Saved online. Use the same username on any device.':r==='taken'?'taken':'Saved in this browser only.';if(U.draftAt!==at)applyDraft()}catch{cloudMsg='Saved in this browser. Online saving will retry.'}if(D)draw()}
+let D,PR,PL=[],PG=[],H=[],R={},P,byId={};
 /* Plain team and player jerseys in team colors: [main, trim, lettering]. No official logos. */
 const C={ARI:['#97233f','#ffb612','#fff'],ATL:['#a71930','#111','#fff'],BAL:['#241773','#9e7c0c','#fff'],BUF:['#00338d','#c60c30','#fff'],CAR:['#0085ca','#101820','#fff'],CHI:['#0b162a','#c83803','#fff'],CIN:['#fb4f14','#111','#111'],CLE:['#311d00','#ff3c00','#fff'],DAL:['#003594','#869397','#fff'],DEN:['#fb4f14','#002244','#fff'],DET:['#0076b6','#b0b7bc','#fff'],GB:['#203731','#ffb612','#fff'],HOU:['#03202f','#a71930','#fff'],IND:['#002c5f','#a2aaad','#fff'],JAX:['#006778','#d7a22a','#fff'],KC:['#e31837','#ffb81c','#fff'],LAC:['#0080c6','#ffc20e','#fff'],LAR:['#003594','#ffa300','#fff'],LV:['#111','#a5acaf','#fff'],MIA:['#008e97','#fc4c02','#fff'],MIN:['#4f2683','#ffc62f','#fff'],NE:['#002244','#c60c30','#fff'],NO:['#d3bc8d','#101820','#101820'],NYG:['#0b2265','#a71930','#fff'],NYJ:['#125740','#b9c4bf','#fff'],PHI:['#004c54','#a5acaf','#fff'],PIT:['#101820','#ffb612','#ffb612'],SEA:['#002244','#69be28','#fff'],SF:['#aa0000','#b3995d','#fff'],TB:['#d50a0a','#34302b','#fff'],TEN:['#0c2340','#4b92db','#fff'],WAS:['#5a1414','#ffb612','#ffb612']};
 const col=t=>C[t]||['#444','#999','#fff'];
@@ -131,6 +155,7 @@ const jersey=(name,num,t,z=60)=>{const[a,b,c]=col(t),w=String(name).replace(/ (J
 const art=(l,z)=>l.type==='prop'?jersey(l.player,l.num,l.team,z||60):l.type==='total'?l.game.split('@').map(t=>badge(t,34)).join(''):badge(l.side,z||56);
 const when=k=>new Date(k).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET';
 if(!(S.legs>=2&&S.legs<=16))S.legs=3;
+const TABS=['teams','players','results','slips'];S.pend=false;S.note='';S.del='';
 const pl=()=>S.tab==='players',sub=l=>{const g=D.games.find(x=>x.id===l.game);return E(g.away)+' at '+E(g.home)+(l.book?', '+E(l.book):'')};
 const short=l=>l.type==='ml'?l.side+' to win':l.label;
 const T={safest:['Most likely to hit','The highest chance of cashing.'],value:['Best value','The best price for the risk.'],longshot:['Long shot','Underdogs only. Big payout, rarely hits.']};
@@ -144,19 +169,19 @@ function ticket(k){const p=P[k],des=pl()&&k==='longshot'?'Plus-money bets only. 
 <button class="act" data-load="${k}">Put on my slip</button></article>`}
 
 function draw(){
- const res=S.tab==='results';for(const i of ['ctl','tix','verdict','slip','board','how'])$(i).hidden=res;$('rec').hidden=!res;
+ const res=S.tab==='results',my=S.tab==='slips';for(const i of ['ctl','tix','verdict','slip','board','how'])$(i).hidden=res||my;$('rec').hidden=!res;$('mine').hidden=!my||!U.name;$('hello').hidden=!!U.name||(S.later&&!my);$('later').hidden=my;$('who').textContent=U.name?' · '+U.name:'';
  const now=Date.now(),o={legs:S.legs,types:S.types,trust:S.trust/100,skipUnsettled:S.skip,now};
  byId={};const open=D.games.filter(g=>Date.parse(g.kickoff)>now);
  open.forEach(g=>M.legs(g,D.teams,S.trust/100).forEach(l=>byId[l.id]=l));
  const teamN=Object.keys(byId),ids=new Set(open.map(g=>g.id)),rows=PR?PR.rows.filter(r=>ids.has(r.game)):[];PL=rows.map(r=>({r,l:M.propLegs(r,S.trust/100)}));PL.forEach(x=>x.l.forEach(l=>byId[l.id]=l));PG=open.filter(g=>rows.some(r=>r.game===g.id));
  const TP=M.picks(D,o);P=pl()?(PR?M.propPicks(PR,D,{...o,kinds:S.kinds,book:S.pbook||null}):{}):TP;
- for(const t of ['teams','players','results']){const b=$('tab-'+t);b.setAttribute('aria-selected',t===S.tab);b.tabIndex=t===S.tab?0:-1}
+ for(const t of TABS){const b=$('tab-'+t);b.setAttribute('aria-selected',t===S.tab);b.tabIndex=t===S.tab?0:-1}
  $('bookbox').hidden=$('find').hidden=!pl();$('bh').textContent=pl()?'Every player line':'Every game';
  if(!S.slip||S.week!==D.week){S.slip=TP.value?TP.value.legs.map(l=>l.id):[];S.week=D.week}
  S.slip=S.slip.filter(i=>byId[i]);
  $('head').textContent=(typeof D.week==='number'?'Week '+D.week:D.week)+' parlays';
  const old=(now-Date.parse(D.updated))/36e5>(LIVE?2:36);
- $('sub').textContent=res?'Every parlay is saved before the week\'s first game and graded as games finish. Nothing gets changed or removed afterward.':pl()?(PR?`Player lines from ${PR.asOf}, for ${PG.length} of ${open.length} games. Books post the rest closer to kickoff.`:'No player lines are posted for this week yet.'):(old?(LIVE?'Updates are running late. ':'These odds are more than a day old. '):'')+'Updated '+when(D.updated)+'. '+open.length+' games still to play.'+(LIVE&&!old?' Refreshes about every 20 minutes.':'');
+ $('sub').textContent=my?(U.name?'Your saved slips. They grade themselves as games finish.':'Save your slips and see how they did.'):res?'Every parlay is saved before the week\'s first game and graded as games finish. Nothing gets changed or removed afterward.':pl()?(PR?`Player lines from ${PR.asOf}, for ${PG.length} of ${open.length} games. Books post the rest closer to kickoff.`:'No player lines are posted for this week yet.'):(old?(LIVE?'Updates are running late. ':'These odds are more than a day old. '):'')+'Updated '+when(D.updated)+'. '+open.length+' games still to play.'+(LIVE&&!old?' Refreshes about every 20 minutes.':'');
  if(document.activeElement!==$('legs'))$('legs').value=S.legs;
  $('tseg').innerHTML=(pl()?[['yards','Yards'],['catches','Catches'],['tds','TDs']]:[['ml','Winner'],['spread','Spread'],['total','Total']]).map(([t,n])=>`<button data-t="${t}" aria-pressed="${(pl()?S.kinds:S.types).includes(t)}">${n}</button>`).join('');
  $('tix').innerHTML=Object.keys(T).map(ticket).join('');
@@ -167,7 +192,7 @@ function draw(){
   const fm=Math.round(Math.abs(f.margin));
   return `<article class="g"><div>${hd(g)}<p class="mute">${when(g.kickoff)}</p>${g.unsettled?'<span class="wait">Quarterback unsettled</span>':''}<p>${E(g.note||'')}</p><p class="mute">${mv}${mt}Own forecast: ${fm?E(f.margin>0?g.home:g.away)+' by '+fm:'even'}, ${Math.round(f.total)} total points.</p></div>
 <div class="opts"><span class="hd">Winner</span><span class="hd">Spread</span><span class="hd">Total</span>${q('ml',0)}${q('spread',0)}${q('total',0)}${q('ml',1)}${q('spread',1)}${q('total',1)}</div></article>`}).join('')||'<p>All of this week\'s games have started. New picks arrive after the next lines are posted.</p>';
- slip();save();
+ slip();if(my)mine();save();
 }
 function players(){
  const q=S.pq?S.pq.toLowerCase().trim():'',nm=r=>(r.player+' '+r.team+' '+(D.teams[r.team]||{}).name).toLowerCase();
@@ -177,6 +202,7 @@ function players(){
 }
 function slip(){
  const ls=S.slip.map(i=>byId[i]),c=ls.length?M.combine(ls):null;
+ $('savemsg').textContent=S.note||'';
  $('slipmsg').textContent=ls.length?ls.length+(ls.length===1?' bet':' bets'):'Empty. Tap any bet below to start.';
  $('sliplist').innerHTML=ls.map(l=>{const g=D.games.find(x=>x.id===l.game);return `<li><span class="pic">${art(l,48)}</span><span class="nm"><b>${E(short(l))}</b> <span class="mute">${sub(l)}, ${od(l.price)}</span></span><button class="x" data-rm="${E(l.id)}" aria-label="Remove ${E(short(l))}">Remove</button></li>`}).join('');
  $('slipout').hidden=!c;$('clear').hidden=!c;if(!c)return;
@@ -186,12 +212,38 @@ function slip(){
  const raw=S.book.replace(/[−–]/g,'-').replace(/[,\s]/g,''),bk=raw?Number(raw):null,ok=bk==null||Math.abs(bk)>=100,d=ok&&bk!=null?M.dec(bk):c.dec,st=Math.max(0,parseFloat(S.stake)||0),ev=c.p*d-1;
  $('slipv').innerHTML=!ok?'Enter the payout as American odds, such as +600.':`$${st.toFixed(2)} pays <b>${money(st*d)}</b> if every bet hits. Over many bets like this, expect to <b class="${ev>0?'good':'bad'}">${ev>0?'gain':'lose'} ${money(Math.abs(ev*st))}</b> each time. ${ev>0?'The payout beats the model\'s fair price.':'It only makes sense if your book pays more than '+od(c.fairPrice)+'.'}${mixed}${same}`;
 }
+const wk=h=>typeof h.week==='number'?'Week '+h.week:h.week;
+const mark=x=>x==='won'?'<span class="good">Hit</span>':x==='lost'?'<span class="bad">Missed</span>':x==='push'?'<span class="mute">Push</span>':'<span class="mute">Open</span>';
+const lab=l=>E(l.type==='ml'?l.side+' to win':l.type==='total'?l.label+' '+l.away+' at '+l.home:l.label);
+/* Fill in results for saved slips from the published scores, and keep them with the slip. */
+function gradeMine(){let ch=false;for(const s of U.slips){const r=R[s.season+'|'+s.week];if(r)for(const l of s.legs)if(!l.result){const g=M.gradeLeg(l,l,r.scores||{},r.stats||{});if(g){l.result=g;ch=true}}}if(ch){U.saveResults();soon()}}
+const outcome=s=>{const r=s.legs.map(l=>l.result);if(r.includes('lost'))return{r:'lost',net:-s.stake};if(!r.every(Boolean))return{r:null,net:0};const w=s.legs.filter(l=>l.result==='won');if(!w.length)return{r:'push',net:0};
+ return{r:'won',net:s.stake*((w.length===s.legs.length?M.dec(s.price):w.reduce((a,l)=>a*M.dec(l.price),1))-1),cut:w.length<s.legs.length}};
+function mine(){if(!U.name)return;gradeMine();
+ const all=[...U.slips].reverse().map(s=>({s,o:outcome(s)})),done=all.filter(x=>x.o.r==='won'||x.o.r==='lost'),hit=done.filter(x=>x.o.r==='won').length,net=done.reduce((a,x)=>a+x.o.net,0),open=all.filter(x=>!x.o.r);
+ const card=({s,o})=>{const back=!o.r&&s.legs.every(l=>byId[l.id]);return `<article class="rc ${o.r==='won'||o.r==='lost'?o.r:''}"><b>${E(wk(s))}, ${s.legs.length} ${s.legs.length===1?'pick':'picks'}</b><div>${money(s.stake)} at ${od(s.price)}${s.own?' (your book)':''}, given a ${pc(s.p)} chance</div>
+<div>${o.r==='won'?`<b class="good">Won ${money(o.net)}</b>${o.cut?' (about, since a pick was a push)':''}`:o.r==='lost'?`<b class="bad">Lost ${money(s.stake)}</b>`:o.r==='push'?'Push, bet returned':`Pays ${money(s.stake*M.dec(s.price))} if it hits`}</div><div class="mute">Saved ${E(when(s.at))}</div>
+<ul>${s.legs.map(l=>`<li>${art(l,40)}<span>${lab(l)}</span>${mark(l.result)}</li>`).join('')}</ul><div class="btns">${back?`<button class="x" data-back="${E(s.id)}">Put back on slip</button>`:''}<button class="x" data-del="${E(s.id)}">${S.del===s.id?'Tap again to delete':'Delete'}</button></div></article>`};
+ const sec=(t,xs,e)=>`<h2>${t}${xs.length?' ('+xs.length+')':''}</h2>`+(xs.length?`<div class="res">${xs.map(card).join('')}</div>`:`<p class="mute" style="margin:8px 0 32px">${e}</p>`);
+ $('mineout').innerHTML=`<div class="mh"><div><h2>${E(U.name)}</h2><p class="mute">${cloudMsg==='taken'?'':E(cloudMsg||(U.cloud?'Saving…':'Saved in this browser only.'))}</p></div><button class="x" id="switch">Switch user</button></div>
+${cloudMsg==='taken'?'<div class="warn" style="margin-bottom:24px">Someone is already using this username online. Your slips are safe on this device. <button class="x" id="ismine">That\'s me</button> <button class="x" id="rename">Pick a new name</button></div>':''}
+<div class="stats"><div><small>Your slips that hit</small><span class="big">${done.length?Math.round(100*hit/done.length)+'%':'–'}</span><p>${done.length?`${hit} of ${done.length} finished slips.`:'Nothing finished yet.'}</p></div><div><small>${net<0?'Down':'Up'}</small><span class="big">${money(Math.abs(net))}</span><p>Across finished slips, using the bet amounts you entered.</p></div><div><small>Still open</small><span class="big">${open.length}</span></div></div>
+${sec('Open slips',open,'None. Build a slip on the Teams or Players tab, then tap Save this slip.')}${sec('Finished slips',all.filter(x=>x.o.r),'Slips move here once their games are done.')}`;
+}
+function saveSlip(){const ls=S.slip.map(i=>byId[i]).filter(Boolean);if(!ls.length)return;const c=M.combine(ls),raw=S.book.replace(/[−–]/g,'-').replace(/[,\s+]/g,''),bk=raw?Number(raw):null;
+ if(bk!=null&&!(Math.abs(bk)>=100)){S.note='Fix your book\'s payout first. Use American odds, such as +600.';return}
+ const price=bk??c.price,stake=Math.max(0,parseFloat(S.stake)||0),ids=ls.map(l=>l.id).sort().join();
+ if(U.slips.some(s=>s.price===price&&s.stake===stake&&s.week===D.week&&s.legs.map(l=>l.id).sort().join()===ids)){S.note='This slip is already saved.';return}
+ const ok=U.add({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8).padEnd(6,'0'),at:new Date().toISOString(),season:D.season,week:D.week,price,own:bk!=null,stake,p:c.p,legs:ls.map(l=>({...l,result:null}))});
+ S.note=ok?'Saved to My slips.':'This browser blocked saving. Private mode can cause that.';clearTimeout(syncT);sync()}
+async function join(own){const n=$('uname').value,say=t=>$('umsg').textContent=t;say('Checking…');let r;try{r=await U.open(n,own)}catch{return say('Couldn\'t check that name right now. Try again in a minute.')}
+ if(r==='invalid')return say('Use 3 to 20 letters, numbers or underscores.');if(r==='taken')return say(U.cloud?'That username is taken. If it\'s yours, tap “I already have one”. Otherwise try another.':'That username is already on this device. Tap “I already have one” to open it.');
+ if(r==='missing')return say(U.cloud?'No one has that username yet. Tap Create to take it.':'That username isn\'t saved in this browser. Slips don\'t move between devices yet.');
+ say('');$('uname').value='';cloudMsg=r==='ok'?'Saved online. Use the same username on any device.':'Saved in this browser only.';applyDraft();if(S.pend){S.pend=false;S.slip=S.pendSlip||S.slip;saveSlip();S.tab='slips'}draw()}
 function record(){
  const A=M.accuracy(H),a=A.parlays,k=A.picks,pct=x=>x.n?Math.round(100*x.hit/x.n)+'%':'–';
  $('accn').textContent=pct(a);$('accd').textContent=a.n?`${a.hit} of ${a.n} parlays hit`:H.length?'Waiting on games':'No results yet';
- const name=h=>(h.style.startsWith('p-')?'Players: ':'Teams: ')+(T[h.style.replace('p-','')]||[h.style])[0].toLowerCase(),wk=h=>typeof h.week==='number'?'Week '+h.week:h.week;
- const mark=x=>x==='won'?'<span class="good">Hit</span>':x==='lost'?'<span class="bad">Missed</span>':x==='push'?'<span class="mute">Push</span>':'<span class="mute">Open</span>';
- const lab=l=>E(l.type==='ml'?l.side+' to win':l.type==='total'?l.label+' '+l.away+' at '+l.home:l.label);
+ const name=h=>(h.style.startsWith('p-')?'Players: ':'Teams: ')+(T[h.style.replace('p-','')]||[h.style])[0].toLowerCase();
  const card=h=>`<article class="rc ${h.result==='won'||h.result==='lost'?h.result:''}"><b>${E(wk(h))}, ${h.legs.length} picks</b><div class="mute">${E(name(h))}</div><div>${od(Number(h.price))}, given a ${pc(h.p)} chance</div><ul>${h.legs.map(l=>`<li>${art(l,40)}<span>${lab(l)}</span>${mark(l.result)}</li>`).join('')}</ul></article>`;
  const par=[...H].filter(h=>h.style!=='pick').reverse(),sec=(t,xs,e)=>`<h2>${t}${xs.length?' ('+xs.length+')':''}</h2>`+(xs.length?`<div class="res">${xs.map(card).join('')}</div>`:`<p class="mute" style="margin:8px 0 32px">${e}</p>`);
  const pk=[...H].filter(h=>h.style==='pick').reverse();
@@ -204,18 +256,29 @@ ${sec('Parlays it missed',par.filter(h=>h.result==='lost'),'None yet.')}
 <p class="mute">Each week it saves the “Most likely to hit” parlays at 2 to 6 picks, plus the 3-pick value and long-shot tickets, for teams and players. The accuracy score uses only the “Most likely to hit” ones. The bigger ones often share picks with the smaller ones, so they tend to hit or miss together.</p>`;
 }
 const flip=id=>{if(S.slip.includes(id))S.slip=S.slip.filter(x=>x!==id);else{const k=l=>l.type==='prop'?M.slot(l)+l.stat:M.slot(l),s=k(byId[id]);S.slip=S.slip.filter(x=>k(byId[x])!==s).concat(id)}};
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!D)return;const d=b.dataset;let sel=null;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!D)return;const d=b.dataset;let sel=null;S.note='';
  if(d.tab){go(d.tab);return}
  if(d.step){S.legs=Math.min(16,Math.max(2,S.legs+ +d.step));$('legs').value=S.legs;sel=`[data-step="${d.step}"]`}
  else if(d.t){const k=pl()?'kinds':'types',h=S[k].includes(d.t);if(h&&S[k].length===1)return;S[k]=h?S[k].filter(x=>x!==d.t):[...S[k],d.t];sel=`[data-t="${d.t}"]`}
  else if(d.load){S.slip=P[d.load].legs.map(l=>l.id);S.book='';$('book').value='';draw();$('slip').scrollIntoView();return}
  else if(d.leg){flip(d.leg);sel=`[data-leg="${CSS.escape(d.leg)}"]`}
  else if(d.rm)S.slip=S.slip.filter(x=>x!==d.rm);
- else if(b.id==='clear')S.slip=[];else return;
+ else if(b.id==='clear')S.slip=[];
+ else if(b.id==='saveslip'){if(U.name)saveSlip();else{S.pend=true;S.pendSlip=[...S.slip];go('slips');$('umsg').textContent='Pick a username and your slip will be saved.';$('uname').focus();return}}
+ else if(b.id==='mineb'){join(true);return}
+ else if(b.id==='later')S.later=true;
+ else if(b.id==='switch'){U.leave();cloudMsg='';S.pend=false;$('umsg').textContent=''}
+ else if(b.id==='ismine'){U.open(U.name,true).catch(()=>{}).then(()=>{cloudMsg='';sync()});return}
+ else if(b.id==='rename'){const old=[...U.slips];renameTo=old;U.leave();cloudMsg='';$('umsg').textContent='Pick a new username. Your slips will come with you.'}
+ else if(d.del){if(S.del===d.del){U.remove(d.del);S.del='';soon()}else S.del=d.del}
+ else if(d.back){const s=U.slips.find(x=>x.id===d.back);S.slip=s.legs.map(l=>l.id);S.book=s.own?od(s.price):'';S.stake=String(s.stake);$('book').value=S.book;$('stake').value=S.stake;go('teams');$('slip').scrollIntoView();return}
+ else return;
  draw();if(sel)document.querySelector(sel)?.focus({preventScroll:true})});
-const go=t=>{S.tab=t;try{history.replaceState(null,'','#'+t)}catch{}if(D)draw()};
-const fromHash=()=>{const h=location.hash.slice(1);if(['teams','players','results'].includes(h))S.tab=h};fromHash();addEventListener('hashchange',()=>{fromHash();if(D)draw()});
-document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const o=['teams','players','results'],t=o[(o.indexOf(S.tab)+(e.key==='ArrowRight'?1:2))%3];go(t);$('tab-'+t).focus()}});
+let renameTo=null;
+$('uform').addEventListener('submit',async e=>{e.preventDefault();await join(false);if(U.name&&renameTo){renameTo.forEach(s=>U.add(s));renameTo=null;sync()}});
+const go=t=>{S.tab=t;S.del='';try{history.replaceState(null,'','#'+t)}catch{}if(D)draw()};
+const fromHash=()=>{const h=location.hash.slice(1);if(TABS.includes(h))S.tab=h};fromHash();addEventListener('hashchange',()=>{fromHash();if(D)draw()});
+document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const t=TABS[(TABS.indexOf(S.tab)+(e.key==='ArrowRight'?1:TABS.length-1))%TABS.length];go(t);$('tab-'+t).focus()}});
 $('legs').addEventListener('input',e=>{const n=Math.round(+e.target.value);if(n>=2&&n<=16){S.legs=n;if(D)draw()}});$('legs').addEventListener('blur',e=>{e.target.value=S.legs});
 S.pq=S.pq||'';$('pq').value=S.pq;$('pq').addEventListener('input',e=>{S.pq=e.target.value;if(D){players();save()}});
 $('pstat').value=S.pstat;$('pstat').addEventListener('change',e=>{S.pstat=e.target.value;if(D)draw()});
@@ -228,9 +291,10 @@ const books=()=>{const bs=PR?[...new Set(PR.rows.flatMap(r=>[r.over,r.under,r.ye
 const credits=d=>{const link=(u,n)=>/^https:\/\//.test(u||'')?`<a href="${E(u)}">${E(n)}</a>`:E(n);
  $('src').innerHTML=`Odds from ${link(d.oddsUrl,d.oddsSource)} as of ${E(d.oddsAsOf)}. Injuries from ${link(d.injuryUrl,d.injurySource)} and team news. Team scoring from ${link(d.statsUrl,d.statsSource)}.${PR?` Player lines from ${link(PR.url,PR.source)} as of ${E(PR.asOf)}.${PR.projSource?' '+E(PR.projSource):''}`:''} Your book's numbers will differ, so check before you bet. Jerseys are original drawings in team colors, not official NFL artwork.`};
 let stamp='';
-const load=()=>Promise.all([get('data'),get('history').catch(()=>H),get('props').catch(()=>PR)]).then(([d,h,p])=>{const s=[d.updated,p&&p.asOf,h.length,h.filter(x=>x.result).length,h.reduce((n,x)=>n+x.legs.filter(l=>l.result).length,0)].join();if(s===stamp)return;stamp=s;D=d;H=h;PR=p&&p.week===d.week&&p.season===d.season?p:null;books();draw();record();credits(d)});
+const load=()=>Promise.all([get('data'),get('history').catch(()=>H),get('props').catch(()=>PR),get('results').catch(()=>R)]).then(([d,h,p,rs])=>{R=rs||{};const s=[d.updated,p&&p.asOf,h.length,h.filter(x=>x.result).length,h.reduce((n,x)=>n+x.legs.filter(l=>l.result).length,0)].join();if(s===stamp)return;stamp=s;D=d;H=h;PR=p&&p.week===d.week&&p.season===d.season?p:null;books();draw();record();credits(d)});
+if(U.name){applyDraft();sync()}
 load().catch(()=>{$('sub').textContent='This week\'s odds could not be loaded. Reload the page to try again.'});
 setInterval(()=>{if(!document.hidden)load().catch(()=>{})},LIVE?12e4:6e5);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)load().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){load().catch(()=>{});if(U.cloud)sync()}});
 }
 </script></body></html>

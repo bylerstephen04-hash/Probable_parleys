@@ -2,7 +2,7 @@
 // state/ carries the last good data between runs (kept on the "data" branch); public/ is what gets published.
 import fs from 'node:fs';
 import { refresh } from '../lib/refresh.mjs';
-const FILES = ['data', 'props', 'history'];
+const FILES = ['data', 'props', 'history', 'results'];
 const read = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
 const seed = { data: read('public/data.json'), props: read('public/props.json') };
 fs.mkdirSync('state', { recursive: true });

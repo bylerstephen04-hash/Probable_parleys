@@ -1,5 +1,5 @@
 // Simulated feeds: no network, no real odds.
-import assert from 'node:assert';import fs from 'node:fs';import {refresh as run} from '../lib/refresh.mjs';
+import assert from 'node:assert';import fs from 'node:fs';import {createRequire} from 'node:module';import {refresh as run} from '../lib/refresh.mjs';
 const rd=f=>JSON.parse(fs.readFileSync(new URL('../test/'+f,import.meta.url)));const seed={data:rd('data.json'),props:rd('props.json')};const refresh=o=>run({seed,...o});const T=seed.data.teams,G=seed.data.games;
 const mem={};const store={get:async(k,o)=>mem[k]==null?null:o?.type==='json'?JSON.parse(mem[k]):mem[k],setJSON:async(k,v)=>{mem[k]=JSON.stringify(v)}};
 const esp=a=>({WAS:'WSH'})[a]||a,full=a=>'City '+T[a].name;let done={},calls=[],broken={},bad=false;
@@ -36,6 +36,22 @@ const t1=Date.parse('2026-12-24T23:00Z');calls=[];r=await refresh({store,key:'SE
 G.forEach(g=>done[g.id]=[24,20]);r=await refresh({store,key:'SECRET',now:Date.parse('2026-12-29T06:00Z'),log});assert(r.history.every(h=>h.result&&h.legs.every(l=>l.result)),JSON.stringify(r.history.filter(h=>!h.result)));assert.equal(r.data.games[0].total,37.5);
 console.log('all passed; first paid run made',n1,'prop calls; locked',locked,r.history.map(h=>h.style+' '+h.result).join(', '));
 
+assert.deepEqual(r.results['2026|16'].scores['HOU@PHI'],[24,20]);assert.equal(r.results['2026|16'].stats['Marvin Harrison Jr.|recYds'],61);
+// Usernames and saved slips, with a stand-in for the online store
+const A=createRequire(import.meta.url)('./load-accounts.cjs');
+const disk=()=>{const m={};return{getItem:k=>m[k]??null,setItem:(k,v)=>{m[k]=v},removeItem:k=>{delete m[k]}}};
+const db={},tag=k=>k in db?'t'+db[k].length+db[k].slice(-20):'null_etag';let race=null;
+const net=async(u,o={})=>{const k=u.split('/').pop();if(o.method==='PUT'){if(race){race();race=null}if(o.headers['if-match']!==tag(k))return{ok:false,status:412};db[k]=o.body;return{ok:true,status:200}}return{ok:true,status:200,headers:{get:()=>tag(k)},json:async()=>k in db?JSON.parse(db[k]):null}};
+const leg={id:'x',game:'HOU@PHI',type:'ml',side:'HOU',line:null,price:-150,p:.6,label:'HOU to win',result:null},sl=(id,at)=>({id,at,season:2026,week:16,price:200,stake:10,p:.3,legs:[leg]});
+const d1=A.make({storage:disk(),fetch:net,cloud:''});assert.equal(await d1.open('ab'),'invalid');assert.equal(await d1.open('<b>hi</b>'),'invalid');assert.equal(await d1.open('Deebo'),'device');assert(d1.add(sl('aaaaaa1','1')));d1.leave();assert.equal(await d1.open('deebo'),'taken');assert.equal(await d1.open('DEEBO',true),'device');assert.equal(d1.name,'Deebo');assert.equal(d1.slips.length,1);
+const C='https://x.firebaseio.com/',s1=disk(),p1=A.make({storage:s1,fetch:net,cloud:C}),ph=A.make({storage:disk(),fetch:net,cloud:C}),other=A.make({storage:disk(),fetch:net,cloud:C});
+assert.equal(await p1.open('Deebo'),'ok');p1.add(sl('aaaaaa1','1'));assert.equal(await p1.sync(),'ok');assert.equal(await other.open('deebo'),'taken');assert.equal(await other.open('nobody_x',true),'missing');
+assert.equal(await ph.open('deebo',true),'ok');assert.equal(ph.slips.length,1);ph.add(sl('bbbbbb2','2'));p1.add(sl('cccccc3','3'));await ph.sync();await p1.sync();await ph.sync();assert.equal(p1.slips.length,3);assert.equal(ph.slips.length,3);
+p1.remove('aaaaaa1');await p1.sync();await ph.sync();assert.equal(ph.slips.length,2,'delete reaches the other device');
+p1.add(sl('dddddd4','4'));race=()=>{const v=JSON.parse(JSON.parse(db['deebo.json']));v.slips.push(sl('eeeeee5','5'));db['deebo.json']=JSON.stringify(JSON.stringify(v))};await p1.sync();assert.equal(p1.slips.length,4,'both sides kept when they save at once');
+const early=A.make({storage:s1,fetch:net,cloud:C});assert.equal(early.name,'Deebo');const lone=disk(),q=A.make({storage:lone,fetch:net,cloud:''});await q.open('deebo');q.add(sl('ffffff6','6'));const q2=A.make({storage:lone,fetch:net,cloud:C});assert.equal(await q2.sync(),'taken');assert.equal(q2.slips.length,1);
+assert.equal(A.clean({slips:[{id:'"><img',legs:[leg]},{...sl('gggggg7','7'),legs:[{...leg,game:'<x>@PHI'}]},{...sl('hhhhhh8','8'),price:'1'}],del:[{}]}).slips.length,0);
+console.log('account tests passed');
 // Tickets: up to 12 legs, same-game only when needed, never two sides of one bet
 const M=(await import('../lib/model.cjs')).default,nw=Date.parse('2026-12-23T00:00Z');
 const t12=M.picks(seed.data,{legs:12,now:nw}),p12=M.propPicks(seed.props,seed.data,{legs:12,now:nw}),p4=M.propPicks(seed.props,seed.data,{legs:4,now:nw});

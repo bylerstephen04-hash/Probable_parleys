@@ -181,6 +181,6 @@
     }
     return e;
   }
-  const api = { dec, amer, forecast, legs, combine, picks, lock, lockPicks, accuracy, slot, settle, check, propCenter, propEV, propLegs, propPicks, checkProps, STAT, TRUST };
+  const api = { dec, amer, forecast, legs, combine, picks, lock, lockPicks, accuracy, slot, gradeLeg, settle, check, propCenter, propEV, propLegs, propPicks, checkProps, STAT, TRUST };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Model = api;
 })(typeof window !== 'undefined' ? window : globalThis);

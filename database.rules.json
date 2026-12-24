@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "users": {
+      "$name": {
+        ".read": "$name.matches(/^[a-z0-9_]{3,20}$/)",
+        ".write": "$name.matches(/^[a-z0-9_]{3,20}$/) && newData.exists()",
+        ".validate": "newData.isString() && newData.val().length < 120000"
+      }
+    }
+  }
+}
