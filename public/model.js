@@ -167,7 +167,7 @@
   }
   /* ---- Every sport, and only parlays above 50% ----
      Outside the NFL there is no forecast of our own: the chance is the market's, with the book's cut removed. */
-  const MIN = 0.5;
+  const MIN = 0.505; // so every parlay shown rounds to 51% or more
   const line = n => (n > 0 ? '+' : '') + (n || 'PK');
   const dayET = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
   function sportLegs(g) {
