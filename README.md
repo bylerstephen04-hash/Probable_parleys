@@ -21,3 +21,9 @@ To make usernames unique for everyone and load slips on any device, connect a fr
 3. Put the database address (`https://...firebaseio.com` or `https://...firebasedatabase.app`) in `CLOUD` at the top of `public/accounts.js`. The address is public by design; the rules limit what can be read and written.
 
 Anyone who knows a username can open and change its slips.
+
+## The 50% rule and other sports
+The page only suggests parlays with an estimated chance above 50% (`MIN` in `public/model.js`), one pick per game.
+`lib/sports.mjs` loads college football, NBA, men's and women's college basketball, NHL, MLB, WNBA and soccer from ESPN, one day at a time. ESPN rejects date ranges.
+Outside the NFL the chance is the market's own estimate with the book's cut removed.
+Each day's parlays are saved to `record.json` around 10 AM ET and graded from `results.json`. Older NFL parlays stay in `history.json` and don't count in the accuracy score.

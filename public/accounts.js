@@ -8,8 +8,10 @@
   const RES = ['won', 'lost', 'push'], TYPES = ['ml', 'spread', 'total', 'prop'];
   /* Records can come from the internet, so rebuild them field by field and drop anything unexpected. */
   function cleanLeg(l) {
-    if (!l || !TYPES.includes(l.type) || !/^[A-Z]{2,3}@[A-Z]{2,3}$/.test(l.game) || num(l.price) == null || Math.abs(l.price) < 100 || num(l.p) == null) return null;
-    const [away, home] = l.game.split('@'), o = { id: str(l.id, 140), game: l.game, away, home, type: l.type, side: str(l.side, 8), line: num(l.line), price: l.price, p: l.p, label: str(l.label), result: RES.includes(l.result) ? l.result : null };
+    if (!l || !TYPES.includes(l.type) || !/^([A-Z]{2,3}@[A-Z]{2,3}|[a-z]{2,8}-\d{4,12})$/.test(l.game) || num(l.price) == null || Math.abs(l.price) < 100 || num(l.p) == null) return null;
+    const own = l.game.includes('@'), [away, home] = own ? l.game.split('@') : [str(l.away, 6), str(l.home, 6)], col = x => Array.isArray(x) && x.length === 2 && x.every(c => /^[0-9a-f]{6}$/.test(c)) ? x : undefined, o = { id: str(l.id, 140), game: l.game, away, home, type: l.type, side: str(l.side, 8), line: num(l.line), price: l.price, p: l.p, label: str(l.label), result: RES.includes(l.result) ? l.result : null };
+    if (own ? l.sport === 'nfl' : /^[a-z]{2,8}$/.test(l.sport)) Object.assign(o, { sport: l.sport, an: str(l.an, 30), hn: str(l.hn, 30), k: str(l.k, 30), ac: col(l.ac), hc: col(l.hc) }); else if (!own) return null;
+    if (l.tw) o.tw = true; if (/^\d{4}\|[\w ]{1,30}$/.test(l.wk)) o.wk = l.wk;
     if (l.type === 'prop') Object.assign(o, { player: str(l.player, 50), team: str(l.team, 3), num: num(l.num), stat: str(l.stat, 10), book: str(l.book, 30) });
     return o;
   }

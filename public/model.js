@@ -119,9 +119,10 @@
   function gradeLeg(l, g, scores, stats) {
     if (l.type === 'prop') { const v = (stats || {})[l.player + '|' + l.stat]; if (v == null) return null; if (v === 'DNP') return 'push'; if (l.stat === 'td') return v > 0 ? 'won' : 'lost'; const d = (v - l.line) * (l.side === 'Over' ? 1 : -1); return d > 0 ? 'won' : d < 0 ? 'lost' : 'push'; }
     const s = scores[l.game]; if (!s) return null;
+    if (s[0] == null) return 'push'; // called off
     const side = l.side === g.home ? s[1] - s[0] : s[0] - s[1];
     const x = l.type === 'total' ? (s[0] + s[1] - l.line) * (l.side === 'Over' ? 1 : -1) : side + (l.type === 'spread' ? l.line : 0);
-    return x > 0 ? 'won' : x < 0 ? 'lost' : 'push';
+    return x > 0 ? 'won' : x < 0 || (l.tw && l.type === 'ml') ? 'lost' : 'push'; // tw: three-way price, so a draw loses
   }
   const saved = (l, g) => ({ game: l.game, away: g.away, home: g.home, type: l.type, side: l.side, line: l.line, price: l.price, p: l.p, label: l.label, ...(l.type === 'prop' ? { player: l.player, num: l.num, team: l.team, stat: l.stat, book: l.book } : {}), result: null });
   /* Saves the week's parlays once, before its first game: "most likely to hit" at 2 to 6 legs, and the 3-leg value and long-shot tickets. */
@@ -164,6 +165,98 @@
     const par = history.filter(h => /^(p-)?safest$/.test(h.style) && done(h));
     return { parlays: rate(par), bySize: [2, 3, 4, 5, 6].map(k => ({ legs: k, ...rate(par.filter(h => h.legs.length === k)) })), picks: rate(history.filter(h => h.style === 'pick' && done(h))) };
   }
+  /* ---- Every sport, and only parlays above 50% ----
+     Outside the NFL there is no forecast of our own: the chance is the market's, with the book's cut removed. */
+  const MIN = 0.5;
+  const line = n => (n > 0 ? '+' : '') + (n || 'PK');
+  const dayET = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  function sportLegs(g) {
+    const out = [], base = { game: g.id, sport: g.s, k: g.k, away: g.a.c, home: g.h.c, an: g.a.n, hn: g.h.n, ac: g.a.col, hc: g.h.col, ...(g.dr ? { tw: true } : {}) };
+    const add = (type, key, side, ln, price, p, label) => out.push({ ...base, id: g.id + '|' + type + '|' + key, type, side, line: ln, price, p, ev: p * dec(price) - 1, label });
+    if (g.ml) {
+      const i = g.ml.concat(g.dr || []).map(x => 1 / dec(x)), t = i.reduce((a, b) => a + b, 0);
+      add('ml', 'a', g.a.c, null, g.ml[0], i[0] / t, g.a.n + ' to win'); add('ml', 'h', g.h.c, null, g.ml[1], i[1] / t, g.h.n + ' to win');
+    }
+    if (g.spx) { const p = fair(g.spx[1], g.spx[0]); add('spread', 'a', g.a.c, -g.sp, g.spx[0], 1 - p, g.a.n + ' ' + line(-g.sp)); add('spread', 'h', g.h.c, g.sp, g.spx[1], p, g.h.n + ' ' + line(g.sp)); }
+    if (g.tpx) { const p = fair(g.tpx[0], g.tpx[1]); add('total', 'o', 'Over', g.t, g.tpx[0], p, 'Over ' + g.t); add('total', 'u', 'Under', g.t, g.tpx[1], 1 - p, 'Under ' + g.t); }
+    return out;
+  }
+  /* All bets on games that haven't started, NFL included, in one shape. */
+  function pool(data, sports, o = {}) {
+    const now = o.now || Date.now(), nm = (t, l) => l.type === 'total' ? l.label : l.label.replace(l.side, t[l.side].name);
+    const nfl = (data ? data.games : []).filter(g => Date.parse(g.kickoff) > now && data.teams[g.away] && data.teams[g.home]).flatMap(g => legs(g, data.teams, o.trust).map(l => ({ ...l, sport: 'nfl', k: g.kickoff, away: g.away, home: g.home, an: data.teams[g.away].name, hn: data.teams[g.home].name, wk: data.season + '|' + data.week, label: nm(data.teams, l), ...(g.unsettled ? { unsettled: true } : {}) })));
+    return nfl.concat((sports ? sports.games : []).filter(g => Date.parse(g.k) > now).flatMap(sportLegs));
+  }
+  /* Best n bets, one per game, that together stay above 50%.
+     safe: highest chance. pay: biggest payout. value: least given up to the book.
+     For the last two, each bet uses up part of a fixed allowance (the chance can fall no further than 50%), so this
+     fills that allowance the best way, game by game, instead of guessing. */
+  const BINS = 700;
+  function over50(ls, n, goal, min = MIN) {
+    const by = {}; for (const l of ls) if (l.p > min) (by[l.game] ??= []).push(l);
+    const gs = Object.values(by); if (n < 2 || gs.length < n) return null;
+    const safe = combine(gs.map(g => g.reduce((a, b) => b.p > a.p ? b : a)).sort((a, b) => b.p - a.p).slice(0, n));
+    if (!(safe.p > min)) return null; if (goal === 'safe') return safe;
+    const of = goal === 'value' ? t => t.ev : t => t.dec, room = -Math.log(min), W = BINS + 1;
+    const worth = l => Math.log(dec(l.price)) + (goal === 'value' ? Math.log(l.p) : 0), top = new Float64Array((n + 1) * W).fill(-Infinity), pick = [];
+    top.fill(0, 0, W);
+    for (const g of gs) { const ch = new Uint8Array((n + 1) * W), it = g.map(l => [Math.ceil(-Math.log(l.p) / room * BINS), worth(l)]);
+      for (let k = n; k; k--) for (let b = BINS; b >= 0; b--) it.forEach(([c, v], i) => { if (c > b) return; const x = top[(k - 1) * W + b - c] + v; if (x > top[k * W + b]) { top[k * W + b] = x; ch[k * W + b] = i + 1; } });
+      pick.push([g, it, ch]); }
+    let best = safe;
+    if (top[n * W + BINS] > -Infinity) { const got = []; for (let i = gs.length - 1, k = n, b = BINS; i >= 0 && k; i--) { const [g, it, ch] = pick[i], c = ch[k * W + b]; if (c) { got.push(g[c - 1]); b -= it[c - 1][0]; k--; } } const t = combine(got); if (got.length === n && t.p > min && of(t) > of(best)) best = t; }
+    // The allowance is measured in small steps, so finish with exact single swaps.
+    for (let go = true, i = 0; go && i < 40; i++) { go = false;
+      for (const out of best.legs) { const rest = best.legs.filter(l => l !== out), used = new Set(rest.map(l => l.game)), rp = rest.reduce((s, l) => s * l.p, 1);
+        for (const l of ls) if (!used.has(l.game) && rp * l.p > min) { const t = combine([...rest, l]); if (of(t) > of(best) + 1e-9) { best = t; go = true; } } if (go) break; } }
+    return combine([...best.legs].sort((a, b) => b.p - a.p));
+  }
+  const same = (a, b) => a && b && a.legs.map(l => l.id).sort().join() === b.legs.map(l => l.id).sort().join();
+  function tickets(ls, n, min) {
+    const out = { safe: over50(ls, n, 'safe', min), pay: over50(ls, n, 'pay', min), value: over50(ls, n, 'value', min) };
+    if (same(out.pay, out.safe)) out.pay = null; if (same(out.value, out.safe) || same(out.value, out.pay)) out.value = null; return out;
+  }
+  /* The most picks that still leave a better than 50% parlay. */
+  function mostPicks(ls, cap = 16) { let n = 0; for (let k = 2; k <= cap && over50(ls, k, 'safe'); k++) n = k; return n; }
+  /* Player parlays have to sit at one sportsbook. */
+  function propTickets(ls, n, book) {
+    const out = {}; for (const b of book ? [book] : [...new Set(ls.map(l => l.book))]) { const t = tickets(ls.filter(l => l.book === b), n); for (const k in t) if (t[k] && (!out[k] || (k === 'safe' ? t[k].p > out[k].p : k === 'pay' ? t[k].dec > out[k].dec : t[k].ev > out[k].ev))) out[k] = { ...t[k], book: b }; }
+    return out;
+  }
+  const slim = l => { const o = {}; for (const k of ['game', 'sport', 'type', 'side', 'line', 'price', 'p', 'label', 'away', 'home', 'an', 'hn', 'ac', 'hc', 'tw', 'wk']) if (l[k] != null) o[k] = k === 'p' ? Math.round(l.p * 1e4) / 1e4 : l[k]; return { ...o, result: null }; };
+  /* Saves each day's parlays once, before the games, so the record can't be rewritten afterward. */
+  function lockDay(record, ls, now) {
+    const d = dayET(now), hour = Number(new Date(now).toLocaleString('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: 'America/New_York' }));
+    const today = ls.filter(l => dayET(l.k) === d && !l.unsettled), have = new Set(record.tickets.filter(t => t.d === d).map(t => t.pool));
+    for (const s of ['all', ...new Set(today.map(l => l.sport))]) {
+      const mine = s === 'all' ? today : today.filter(l => l.sport === s); if (have.has(s) || !mine.length) continue;
+      if (hour < 10 && Math.min(...mine.map(l => Date.parse(l.k))) - now > 54e5) continue;
+      const add = (kind, t) => { if (t && !record.tickets.some(x => x.d === d && x.legs.length === t.legs.length && x.legs.every(a => t.legs.some(b => a.game === b.game && a.type === b.type && a.side === b.side)))) record.tickets.push({ d, pool: s, kind, at: new Date(now).toISOString(), p: t.p, price: t.price, result: null, legs: t.legs.map(slim) }); };
+      for (const n of s === 'all' ? [2, 3, 4, 5, 6] : [3]) add('safe', over50(mine, n, 'safe'));
+      add('pay', over50(mine, 3, 'pay')); if (s !== 'all' && !over50(mine, 3, 'safe')) add('safe', over50(mine, 2, 'safe'));
+    }
+    return record;
+  }
+  /* results: {games: {id: [away, home]}, 'season|week': {scores, stats}} */
+  const gradeAny = (l, results, wk) => l.sport && l.sport !== 'nfl' ? gradeLeg(l, l, results.games || {}, {}) : gradeLeg(l, l, results[l.wk || wk]?.scores || {}, results[l.wk || wk]?.stats || {});
+  function gradeDay(record, results) {
+    for (const t of record.tickets) { if (t.result && t.legs.every(l => l.result)) continue;
+      for (const l of t.legs) if (!l.result) l.result = gradeAny(l, results);
+      const r = t.legs.map(l => l.result); t.result = r.includes('lost') ? 'lost' : r.every(Boolean) ? r.includes('won') ? 'won' : 'push' : null; }
+    return record;
+  }
+  /* Keep 45 days of tickets in full; older finished ones become counts. */
+  const key = t => [t.pool, t.kind, t.legs.length].join('|');
+  function trimRecord(record, now) {
+    const cut = dayET(now - 45 * 864e5); record.old ??= {};
+    record.tickets = record.tickets.filter(t => { if (t.d >= cut) return true; if (t.legs.every(l => l.result) && t.result !== 'push') { const o = record.old[key(t)] ??= { n: 0, hit: 0, expected: 0 }; o.n++; o.hit += t.result === 'won'; o.expected += t.p; } return false; });
+    return record;
+  }
+  function recordStats(record) {
+    const rows = Object.entries(record?.old || {}).map(([k, v]) => ({ k: k.split('|'), ...v })).concat((record?.tickets || []).filter(t => t.legs.every(l => l.result) && t.result !== 'push').map(t => ({ k: key(t).split('|'), n: 1, hit: +(t.result === 'won'), expected: t.p })));
+    const sum = f => rows.filter(x => f(...x.k)).reduce((a, x) => ({ n: a.n + x.n, hit: a.hit + x.hit, expected: a.expected + x.expected }), { n: 0, hit: 0, expected: 0 });
+    return { total: sum(() => true), sport: s => sum(p => p === s), size: n => sum((p, k, z) => +z === n) };
+  }
   /* Problems that should stop a refresh from publishing. */
   function check(data) {
     const e = [];
@@ -181,6 +274,6 @@
     }
     return e;
   }
-  const api = { dec, amer, forecast, legs, combine, picks, lock, lockPicks, accuracy, slot, gradeLeg, settle, check, propCenter, propEV, propLegs, propPicks, checkProps, STAT, TRUST };
+  const api = { dec, amer, forecast, legs, combine, picks, lock, lockPicks, accuracy, slot, gradeLeg, settle, check, propCenter, propEV, propLegs, propPicks, checkProps, STAT, TRUST, MIN, dayET, sportLegs, pool, over50, tickets, mostPicks, propTickets, lockDay, gradeAny, gradeDay, trimRecord, recordStats };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Model = api;
 })(typeof window !== 'undefined' ? window : globalThis);

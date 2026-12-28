@@ -32,7 +32,7 @@ calls=[];await refresh({store,key:'SECRET',now:t0+24e5,log});assert.equal(calls.
 bad=true;r=await refresh({store,now:t0+36e5,log});const g3=r.data.games[3];assert(!g3||g3.ml===null);bad=false;
 broken={injuries:1};const before=mem.data;await assert.rejects(refresh({store,now:t0+48e5,log}));assert.equal(mem.data,before);broken={'odds-api':1};let L='';r=await refresh({store,key:'SECRET',now:t0+50e5,log:(...a)=>L+=a.join(' ')});assert.equal(r.data.games.length,16);assert(!L.includes('SECRET'));broken={};
 // 4. lock within 24h, once; close-in props every 20 min; settle and freeze lines
-const t1=Date.parse('2026-12-24T23:00Z');calls=[];r=await refresh({store,key:'SECRET',now:t1,log});assert.equal(r.history.filter(h=>h.style==='safest').length,5);assert.equal(r.history.filter(h=>h.style==='pick').length,3);const locked=r.history.length;calls=[];r=await refresh({store,key:'SECRET',now:t1+12e5,log});assert.equal(r.history.length,locked);assert(calls.some(c=>c.includes('events/o0/odds'))&&calls.filter(c=>c.includes('/events/o')).length===1,'only the close game');
+const t1=Date.parse('2026-12-24T23:00Z');calls=[];r=await refresh({store,key:'SECRET',now:t1,log});assert.equal(r.history.filter(h=>h.style==='safest').length,0);assert.equal(r.history.filter(h=>h.style==='pick').length,3);const locked=r.history.length;calls=[];r=await refresh({store,key:'SECRET',now:t1+12e5,log});assert.equal(r.history.length,locked);assert(calls.some(c=>c.includes('events/o0/odds'))&&calls.filter(c=>c.includes('/events/o')).length===1,'only the close game');
 G.forEach(g=>done[g.id]=[24,20]);r=await refresh({store,key:'SECRET',now:Date.parse('2026-12-29T06:00Z'),log});assert(r.history.every(h=>h.result&&h.legs.every(l=>l.result)),JSON.stringify(r.history.filter(h=>!h.result)));assert.equal(r.data.games[0].total,37.5);
 console.log('all passed; first paid run made',n1,'prop calls; locked',locked,r.history.map(h=>h.style+' '+h.result).join(', '));
 
@@ -61,3 +61,35 @@ for(const x of [...Object.values(t12),...Object.values(p12)])if(x)assert.equal(n
 const mk1=(res,k,all)=>({style:'safest',p:.5,result:res,legs:Array.from({length:k},(_,i)=>({result:i||all?'won':null}))});
 const ac=M.accuracy([mk1('won',2,true),mk1('lost',3,true),mk1('lost',3,false)]);assert.deepEqual([ac.parlays.n,ac.parlays.hit],[2,1]);
 console.log('ticket and accuracy tests passed');
+
+// ---- Other sports and the 50% rule ----
+const {refreshSports,parseEvent,LEAGUES}=await import('../lib/sports.mjs');
+const cq=(o)=>({close:{odds:typeof o==='object'?o[1]:o,...(typeof o==='object'?{line:o[0]}:{})}});
+const ev=(id,date,ab,hb,ml,sp,tot,x={})=>({id,date,competitions:[{timeValid:true,status:{type:{state:x.fin?'post':'pre',completed:!!x.fin,name:x.name||(x.fin?'STATUS_FINAL':'STATUS_SCHEDULED')}},competitors:[['home',hb,1],['away',ab,0]].map(([ha,t,i])=>({homeAway:ha,score:x.fin?String(x.fin[i]):'0',linescores:x.ls?.[i]?.map(value=>({value})),curatedRank:{current:99},team:{abbreviation:t,name:t+' Name',shortDisplayName:t+' Short',color:'124734',alternateColor:'ae122a'}})),odds:ml?[null,{provider:{displayName:'DraftKings'},moneyline:{away:cq(ml[0]),home:cq(ml[1]),...(ml[2]?{draw:cq(ml[2])}:{})},pointSpread:sp&&{away:cq(sp[0]),home:cq(sp[1])},total:tot&&{over:cq(tot[0]),under:cq(tot[1])}}]:undefined}]});
+const LG=k=>LEAGUES.find(l=>l[2]===k),nhl=parseEvent(ev('401893012','2026-12-28T19:00Z','VGK','MIN',['+124','-148'],[['+1.5','-205'],['-1.5','+170']],[['o6.5','+105'],['u6.5','-125']]),LG('hockey/nhl')).game;
+assert.deepEqual([nhl.ml,nhl.sp,nhl.spx,nhl.t,nhl.tpx,nhl.h.n],[[124,-148],-1.5,[-205,170],6.5,[105,-125],'MIN Name']);
+const soc=parseEvent(ev('401879190','2026-12-29T19:30Z','LEE','HUL',['-115','+330','+255'],[['-0.5','-125'],['+0.5','-110']],[['o2.5','+105'],['u2.5','-130']]),LG('soccer/eng.1')).game,sl3=M.sportLegs(soc);
+assert.equal(soc.dr,255);assert(Math.abs(sl3[0].p+sl3[1].p-.7357)<.01,'the draw takes its share');assert.equal(M.gradeLeg(sl3[0],sl3[0],{[soc.id]:[1,1]}),'lost');assert.equal(M.gradeLeg(sl3[3],sl3[3],{[soc.id]:[1,1]}),'won');assert.equal(M.gradeLeg(sl3[0],sl3[0],{[soc.id]:[null,null]}),'push');
+assert.deepEqual(parseEvent(ev('40187','2026-12-29T19:30Z','A','B',null,null,null,{fin:[2,1],name:'STATUS_FINAL_AET',ls:[[0,1,1],[1,0,0]]}),LG('soccer/usa.1')).score,[1,1]);
+assert.equal(parseEvent(ev('40188','2026-12-29T19:30Z','A','B',['-300','+240'],[['+7.5','-110'],['-7.5','-110']]),LG('basketball/nba')).game,null,'prices that disagree are dropped');
+assert.equal(parseEvent(ev('40189','2026-12-29T19:30Z','A','B',['-300','-300']),LG('basketball/nba')).game,null);
+// picker: always over 50%, right size, one bet per game, and checked against every combination
+let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,rg=i=>{const p=.52+.45*rnd(),h=1.045,pr=x=>M.amer(Math.max(1.001,1/(x*h)));return{id:'nba-'+(1e5+i),s:'nba',k:'2026-12-28T23:00Z',a:{c:'A'+i,n:'A'+i,col:[]},h:{c:'H'+i,n:'H'+i,col:[]},ml:[pr(p),pr(1-p)].map(x=>Math.abs(x)<100?100:x)}};
+for(let t=0;t<60;t++){const gs=Array.from({length:9},(_,i)=>rg(i)),ls=gs.flatMap(M.sportLegs),n=2+t%3;let bp=0,bd=0;const rec=(i,k,p,d)=>{if(!k){bp=Math.max(bp,p);if(p>.503)bd=Math.max(bd,d);return}for(let j=i;j<9;j++)for(const l of ls.filter(l=>l.game===gs[j].id))rec(j+1,k-1,p*l.p,d*M.dec(l.price))};rec(0,n,1,1);
+ const a=M.over50(ls,n,'safe'),b=M.over50(ls,n,'pay'),c=M.over50(ls,n,'value');if(bp<=.5){assert(!a&&!b&&!c);continue}assert(Math.abs(a.p-bp)<1e-9);assert(b.dec>=bd-1e-9,`payout ${b.dec} of ${bd}`);for(const x of [a,b,c]){assert(x.p>.5&&x.legs.length===n);assert.equal(new Set(x.legs.map(l=>l.game)).size,n)}}
+assert.equal(M.over50(rg(1)&&[1,2].flatMap(i=>M.sportLegs({...rg(i),ml:[-105,-115]})),2,'safe'),null);
+// the job: single-day requests only, daily lock once, grading, a failed feed, a game called off
+const m2={data:JSON.stringify(seed.data)},st2={get:async k=>m2[k]?JSON.parse(m2[k]):null,setJSON:async(k,v)=>{m2[k]=JSON.stringify(v)}};let phase=0,down=false,asked=[];
+globalThis.fetch=async u=>{u=String(u);asked.push(u);const d=u.match(/dates=(\d+)/)[1],k=u.match(/sports\/(.+)\/scoreboard/)[1];if(d.length!==8||(down&&k==='basketball/nba'))return{ok:false,status:400};
+ const E=[];if(k==='basketball/nba'){if(d==='20261228')for(let i=0;i<6;i++)E.push(phase===1?ev('5000'+i,'2026-12-29T00:00Z','A'+i,'H'+i,null,null,null,i===5?{name:'STATUS_POSTPONED'}:{fin:i===4?[120,100]:[90,110]}):ev('5000'+i,'2026-12-29T00:00Z','A'+i,'H'+i,['+900','-'+(1000+i)]));if(d==='20261229')E.push(ev('50010','2026-12-30T00:00Z','X','Y',['+200','-240']))}
+ return{ok:true,json:async()=>({leagues:[{calendarType:'day',calendar:['2026-12-28T08:00Z','2026-12-29T08:00Z']}],events:E})}};
+const go2=t=>refreshSports({store:st2,now:Date.parse(t),log:()=>{},pause:0});
+let z=await go2('2026-12-28T13:00Z');assert.equal(z.sports.games.length,7);assert.equal(z.record.tickets.length,0,'nothing saved before 10 am');assert(!asked.some(u=>/20261230/.test(u)&&/nba/.test(u)),'days without games are not requested');
+z=await go2('2026-12-28T15:10Z');const nT=z.record.tickets.length;assert(nT>=5);assert(z.record.tickets.every(t=>t.p>.5&&t.legs.every(l=>M.dayET(l.k||'2026-12-29T00:00Z')==='2026-12-28')));
+z=await go2('2026-12-28T16:00Z');assert.equal(z.record.tickets.length,nT,'saved once a day');
+down=true;z=await go2('2026-12-28T17:00Z');assert.equal(z.sports.games.length,7,'keeps lines for a short outage');z=await go2('2026-12-28T22:00Z');assert.equal(z.sports.games.length,0,'but not stale ones');down=false;
+await go2('2026-12-28T23:00Z');phase=1;z=await go2('2026-12-29T06:00Z');assert.deepEqual(z.results.games['nba-50004'].slice(0,2),[120,100]);assert.deepEqual(z.results.games['nba-50005'].slice(0,2),[null,null]);
+const nb=z.record.tickets.filter(t=>t.legs.every(l=>l.sport==='nba'));assert(nb.length&&nb.every(t=>t.result));for(const t of nb)assert.equal(t.result,t.legs.some(l=>l.game==='nba-50004'&&l.side==='H4')?'lost':'won');
+const rs=M.recordStats(z.record),n0=rs.total.n;assert(n0>0);M.trimRecord(z.record,Date.parse('2027-03-01T00:00Z'));assert.equal(z.record.tickets.length,0);assert.equal(M.recordStats(z.record).total.n,n0,'old results stay counted');
+const cs=A.cleanSlip({...sl('iiiiii9','9'),legs:[JSON.parse(JSON.stringify(sl3[0]))]});assert.equal(cs.legs[0].tw,true);assert.equal(cs.legs[0].an,'LEE Short');assert.equal(cs.legs[0].away,'LEE');
+console.log('all-sports tests passed');
