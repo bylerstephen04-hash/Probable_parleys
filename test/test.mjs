@@ -73,11 +73,9 @@ assert.equal(soc.dr,255);assert(Math.abs(sl3[0].p+sl3[1].p-.7357)<.01,'the draw 
 assert.deepEqual(parseEvent(ev('40187','2026-12-29T19:30Z','A','B',null,null,null,{fin:[2,1],name:'STATUS_FINAL_AET',ls:[[0,1,1],[1,0,0]]}),LG('soccer/usa.1')).score,[1,1]);
 assert.equal(parseEvent(ev('40188','2026-12-29T19:30Z','A','B',['-300','+240'],[['+7.5','-110'],['-7.5','-110']]),LG('basketball/nba')).game,null,'prices that disagree are dropped');
 assert.equal(parseEvent(ev('40189','2026-12-29T19:30Z','A','B',['-300','-300']),LG('basketball/nba')).game,null);
-// picker: always over 50%, right size, one bet per game, and checked against every combination
-let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,rg=i=>{const p=.52+.45*rnd(),h=1.045,pr=x=>M.amer(Math.max(1.001,1/(x*h)));return{id:'nba-'+(1e5+i),s:'nba',k:'2026-12-28T23:00Z',a:{c:'A'+i,n:'A'+i,col:[]},h:{c:'H'+i,n:'H'+i,col:[]},ml:[pr(p),pr(1-p)].map(x=>Math.abs(x)<100?100:x)}};
-for(let t=0;t<60;t++){const gs=Array.from({length:9},(_,i)=>rg(i)),ls=gs.flatMap(M.sportLegs),n=2+t%3;let bp=0,bd=0;const rec=(i,k,p,d)=>{if(!k){bp=Math.max(bp,p);if(p>.508)bd=Math.max(bd,d);return}for(let j=i;j<9;j++)for(const l of ls.filter(l=>l.game===gs[j].id))rec(j+1,k-1,p*l.p,d*M.dec(l.price))};rec(0,n,1,1);
- const a=M.over50(ls,n,'safe'),b=M.over50(ls,n,'pay'),c=M.over50(ls,n,'value');if(bp<=.505){assert(!a&&!b&&!c);continue}assert(Math.abs(a.p-bp)<1e-9);assert(b.dec>=bd-1e-9,`payout ${b.dec} of ${bd}`);for(const x of [a,b,c]){assert(x.p>.505&&x.legs.length===n);assert.equal(new Set(x.legs.map(l=>l.game)).size,n)}}
-assert.equal(M.over50(rg(1)&&[1,2].flatMap(i=>M.sportLegs({...rg(i),ml:[-105,-115]})),2,'safe'),null);
+const rg=i=>{const p=.52+.03*i,pr=x=>M.amer(1/(x*1.045));return{id:'nba-'+(1e5+i),s:'nba',k:'2026-12-28T23:00Z',a:{c:'A'+i,n:'A'+i,col:[]},h:{c:'H'+i,n:'H'+i,col:[]},ml:[pr(p),pr(1-p)].map(x=>Math.abs(x)<100?100:x)}};
+{const ls=[0,1,2,3,4,5,6,7,8].map(rg).flatMap(M.sportLegs),t=M.tickets(ls,4);assert.deepEqual(t.safe.legs.map(l=>l.side),['A8','A7','A6','A5']);assert(t.long.legs.every(l=>l.price>=110&&l.price<=400));assert(t.value.legs.every(l=>l.p>=.4));for(const x of Object.values(t)){assert.equal(x.legs.length,4);assert(!x.sameGame)}
+ assert.equal(M.tickets(ls,12).safe,null);const both=[0,1].map(i=>({...rg(i),sp:-3,spx:[-110,-110],t:200,tpx:[-110,-110]})).flatMap(M.sportLegs);assert(M.tickets(both,3).safe.sameGame)}
 // the job: single-day requests only, daily lock once, grading, a failed feed, a game called off
 const m2={data:JSON.stringify(seed.data)},st2={get:async k=>m2[k]?JSON.parse(m2[k]):null,setJSON:async(k,v)=>{m2[k]=JSON.stringify(v)}};let phase=0,down=false,asked=[];
 globalThis.fetch=async u=>{u=String(u);asked.push(u);const d=u.match(/dates=(\d+)/)[1],k=u.match(/sports\/(.+)\/scoreboard/)[1];if(d.length!==8||(down&&k==='basketball/nba'))return{ok:false,status:400};
@@ -85,7 +83,7 @@ globalThis.fetch=async u=>{u=String(u);asked.push(u);const d=u.match(/dates=(\d+
  return{ok:true,json:async()=>({leagues:[{calendarType:'day',calendar:['2026-12-28T08:00Z','2026-12-29T08:00Z']}],events:E})}};
 const go2=t=>refreshSports({store:st2,now:Date.parse(t),log:()=>{},pause:0});
 let z=await go2('2026-12-28T13:00Z');assert.equal(z.sports.games.length,7);assert.equal(z.record.tickets.length,0,'nothing saved before 10 am');assert(!asked.some(u=>/20261230/.test(u)&&/nba/.test(u)),'days without games are not requested');
-z=await go2('2026-12-28T15:10Z');const nT=z.record.tickets.length;assert(nT>=5);assert(z.record.tickets.every(t=>t.p>.5&&t.legs.every(l=>M.dayET(l.k||'2026-12-29T00:00Z')==='2026-12-28')));
+z=await go2('2026-12-28T15:10Z');const nT=z.record.tickets.length;assert(nT>=5);assert(z.record.tickets.every(t=>['safe','value','long'].includes(t.kind)&&t.legs.every(l=>M.dayET(l.k||'2026-12-29T00:00Z')==='2026-12-28')));
 z=await go2('2026-12-28T16:00Z');assert.equal(z.record.tickets.length,nT,'saved once a day');
 down=true;z=await go2('2026-12-28T17:00Z');assert.equal(z.sports.games.length,7,'keeps lines for a short outage');z=await go2('2026-12-28T22:00Z');assert.equal(z.sports.games.length,0,'but not stale ones');down=false;
 await go2('2026-12-28T23:00Z');phase=1;z=await go2('2026-12-29T06:00Z');assert.deepEqual(z.results.games['nba-50004'].slice(0,2),[120,100]);assert.deepEqual(z.results.games['nba-50005'].slice(0,2),[null,null]);

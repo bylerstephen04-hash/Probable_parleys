@@ -22,8 +22,8 @@ To make usernames unique for everyone and load slips on any device, connect a fr
 
 Anyone who knows a username can open and change its slips.
 
-## The 50% rule and other sports
-The page only suggests parlays with an estimated chance above 50% (`MIN` in `public/model.js`), one pick per game.
+## Other sports
+`tickets` in `public/model.js` picks the three suggestions: most likely to hit, best value and long shot.
 `lib/sports.mjs` loads college football, NBA, men's and women's college basketball, NHL, MLB, WNBA and soccer from ESPN, one day at a time. ESPN rejects date ranges.
 Outside the NFL the chance is the market's own estimate with the book's cut removed.
-Each day's parlays are saved to `record.json` around 10 AM ET and graded from `results.json`. Older NFL parlays stay in `history.json` and don't count in the accuracy score.
+Each day's parlays are saved to `record.json` around 10 AM ET and graded from `results.json`. NFL parlays from before December 28 stay in `history.json` and count in the accuracy score.
